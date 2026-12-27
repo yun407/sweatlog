@@ -1,6 +1,6 @@
 # 스웻로그 · SweatLog
 
-크로스핏 WOD 기록장 웹앱입니다. 오늘의 WOD, PR·목표, 타이머(AMRAP / For Time / EMOM / Tabata), 캘린더를 한 화면에서 쓸 수 있고, 기록은 브라우저(localStorage)에만 저장됩니다. JSON 백업·불러오기도 지원합니다.
+크로스핏 WOD 기록장 웹앱입니다. **v1.2**에서는 오늘의 WOD(컨디션 1~5·와드 내용·3분류 종목 선택·동작별 무게), 종목·와드 검색, 월간 부위 밸런스, PR 보드 8종 · Benchmark/Hero WOD 9종, 타이머(AMRAP / For Time / EMOM / Tabata), 캘린더를 한 화면에서 쓸 수 있고, 기록은 브라우저(localStorage, `sweatlog.v1`)에만 저장됩니다. JSON 백업·불러오기도 지원합니다.
 
 - 앱 주소: https://yun407.github.io/sweatlog/
 - 별도 서버나 로그인이 필요 없는 설치형 PWA(Progressive Web App)입니다. 홈 화면에 설치하면 주소창 없는 전체 화면 앱으로 열립니다.
