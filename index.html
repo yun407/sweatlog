@@ -511,7 +511,7 @@ input[type=date].input{color-scheme:dark;}
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
     <div class="appbar-right">
-      <span class="appbar-meta">SWEATLOG<i>v1.3.6</i></span>
+      <span class="appbar-meta">SWEATLOG<i>v1.3.7</i></span>
       <button type="button" class="gear-btn" id="settingsBtn" aria-label="설정 · 데이터 관리" aria-haspopup="dialog" aria-expanded="false" title="설정 · 데이터 관리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
@@ -554,17 +554,18 @@ input[type=date].input{color-scheme:dark;}
           </div>
         </div>
 
+        <!-- v1.3.7: 종목 선택을 오늘의 와드 내용 위로 옮겼다 (고정값 드롭다운 바로 아래) -->
+        <p class="flabel mv-flabel"><span class="mv-flabel-l">종목 선택 <button type="button" class="sync-toggle on" id="autoSyncToggle" aria-pressed="true">와드 자동 입력 ON</button></span><span class="opt" id="mvCount">여러 개 탭해서 고르기</span></p>
+        <div class="mv-triggers" id="mvTriggers" role="group" aria-label="종목 분류 — 탭해서 종목 고르기"></div>
+        <div class="mv-sel" id="mvSel" aria-label="선택된 종목" hidden></div>
+        <div class="mv-weights" id="mvWeights" hidden></div>
+
         <p class="flabel">오늘의 와드 내용 <span class="opt">여러 줄로 적어 둬요</span></p>
         <textarea class="input wod-textarea" id="wodText" placeholder="예: 21-15-9&#10;Thrusters 65lb&#10;Pull-ups&#10;(오늘 한 와드를 그대로 적어 두세요)" rows="3" maxlength="600"></textarea>
         <div class="sync-row">
           <button type="button" class="sync-check" id="autoCheckBtn" title="와드 내용에서 종목과 무게를 다시 찾아요">⚡ 종목 자동 체크</button>
           <p class="detect-status" id="autoDetectStatus" hidden></p>
         </div>
-
-        <p class="flabel mv-flabel"><span class="mv-flabel-l">종목 선택 <button type="button" class="sync-toggle on" id="autoSyncToggle" aria-pressed="true">와드 자동 입력 ON</button></span><span class="opt" id="mvCount">여러 개 탭해서 고르기</span></p>
-        <div class="mv-triggers" id="mvTriggers" role="group" aria-label="종목 분류 — 탭해서 종목 고르기"></div>
-        <div class="mv-sel" id="mvSel" aria-label="선택된 종목" hidden></div>
-        <div class="mv-weights" id="mvWeights" hidden></div>
 
         <p class="flabel">스코어</p>
         <div class="score-row" id="scoreFields"></div>
