@@ -484,7 +484,7 @@ input[type=date].input{color-scheme:dark;}
 <div id="app">
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
-    <span class="appbar-meta">SWEATLOG<i>v1.3.3</i></span>
+    <span class="appbar-meta">SWEATLOG<i>v1.3.4</i></span>
   </header>
 
   <main id="main">
@@ -516,6 +516,15 @@ input[type=date].input{color-scheme:dark;}
           <button type="button" data-scale="Scaled">Scaled</button>
         </div>
 
+        <!-- v1.3.4: 고정값 드롭다운을 스케일 바로 아래(= 오늘의 와드 내용 위)로 옮겼다 · AMRAP·EMOM은 제한 시간(분), For Time은 목표 라운드(R) -->
+        <div id="wodParamBlock" hidden>
+          <p class="flabel"><span id="wodParamLabel">시간</span><span class="opt" id="wodParamHint"></span></p>
+          <div class="wp-row" id="wodParamRow">
+            <button type="button" class="wp-trig" id="wodParamTrig" aria-haspopup="listbox" aria-expanded="false"><span class="wp-trig-val" id="wodParamVal">12분</span><svg class="wp-trig-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="num-field wp-custom" id="wodParamCustom" hidden><input class="input num" id="fWodParamCustom" type="number" inputmode="numeric" min="1" max="300" placeholder="분" autocomplete="off" aria-label="직접 입력"><span class="suffix" id="wodParamCustomSuffix">분</span></div>
+          </div>
+        </div>
+
         <p class="flabel">오늘의 와드 내용 <span class="opt">여러 줄로 적어 둬요</span></p>
         <textarea class="input wod-textarea" id="wodText" placeholder="예: 21-15-9&#10;Thrusters 65lb&#10;Pull-ups&#10;(오늘 한 와드를 그대로 적어 두세요)" rows="3" maxlength="600"></textarea>
         <div class="sync-row">
@@ -530,15 +539,6 @@ input[type=date].input{color-scheme:dark;}
 
         <p class="flabel">스코어</p>
         <div class="score-row" id="scoreFields"></div>
-
-        <!-- v1.3.3: AMRAP·EMOM은 제한 시간(분), For Time은 목표 라운드(R)를 넷플릭스형 드롭다운으로 고른다 -->
-        <div id="wodParamBlock" hidden>
-          <p class="flabel"><span id="wodParamLabel">시간</span><span class="opt" id="wodParamHint"></span></p>
-          <div class="wp-row" id="wodParamRow">
-            <button type="button" class="wp-trig" id="wodParamTrig" aria-haspopup="listbox" aria-expanded="false"><span class="wp-trig-val" id="wodParamVal">12분</span><svg class="wp-trig-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-            <div class="num-field wp-custom" id="wodParamCustom" hidden><input class="input num" id="fWodParamCustom" type="number" inputmode="numeric" min="1" max="300" placeholder="분" autocomplete="off" aria-label="직접 입력"><span class="suffix" id="wodParamCustomSuffix">분</span></div>
-          </div>
-        </div>
 
         <div id="wodTitleBlock">
           <p class="flabel"><span>와드 이름</span><span class="opt" id="wodNameOpt">선택 <button type="button" class="wp-name-collapse" id="wodNameCollapse" hidden>접기 ▴</button></span></p>
