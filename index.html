@@ -115,36 +115,64 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .cond-hint b{color:var(--text);font-weight:700;}
 .cond-hint .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px;}
 .wod-textarea{min-height:112px;line-height:1.5;}
-/* ---------- movement picker (v1.2 · v1.3.1: 3열 컴팩트 스크롤) ---------- */
-.mv-tabs{width:100%;}
-.mv-tabs button{min-height:44px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;}
-.mv-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font:800 10.5px var(--font);font-variant-numeric:tabular-nums;}
-.mv-tabs button.active .mv-n{background:rgba(15,17,21,.85);color:var(--accent);}
-.mv-panel{margin-top:10px;}
+/* ---------- movement picker (v1.2 · v1.3.2: 넷플릭스형 드롭다운) ---------- */
 .mv-group{margin:12px 2px 6px;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);}
 .mv-group:first-child{margin-top:0;}
 .mv-group small{font-weight:700;opacity:.75;margin-left:4px;letter-spacing:0;}
-.mv-scroll-wrap{position:relative;margin-top:2px;}
-.mv-scroll{max-height:240px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:0 5px 2px 1px;margin-right:-4px;scrollbar-width:thin;scrollbar-color:rgba(184,255,46,.34) transparent;}
-.mv-scroll::-webkit-scrollbar{width:4px;}
-.mv-scroll::-webkit-scrollbar-track{background:transparent;}
-.mv-scroll::-webkit-scrollbar-thumb{background:rgba(184,255,46,.30);border-radius:99px;}
-.mv-scroll-wrap::after{content:'';position:absolute;left:0;right:4px;top:calc(100% - 18px);height:18px;background:linear-gradient(180deg,rgba(24,28,35,0),rgba(24,28,35,.90) 100%);border-radius:0 0 12px 12px;pointer-events:none;opacity:0;transition:opacity .18s;}
-.mv-scroll-wrap.scrollable:not(.at-bottom)::after{opacity:1;}
-.mv-scroll-foot{margin:3px 0 0;min-height:14px;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.05em;line-height:14px;color:var(--muted);opacity:.8;visibility:hidden;transition:opacity .18s;}
-.mv-scroll-wrap.scrollable:not(.at-bottom) .mv-scroll-foot{visibility:visible;}
-.mv-sec + .mv-sec{margin-top:1px;}
-.mv-scroll .mv-group{margin:7px 2px 4px;font-size:10px;letter-spacing:.06em;}
-.mv-scroll .mv-sec:first-child .mv-group{margin-top:3px;}
-.mv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
-.mv-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:4px 5px 5px;border-radius:11px;background:var(--surface2);border:1px solid transparent;color:var(--muted);cursor:pointer;text-align:center;transition:background .12s,color .12s,box-shadow .12s,transform .08s;}
 .mv-ko{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:12px;font-weight:700;line-height:1.16;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;}
 .mv-en{display:block;max-width:100%;font-size:8.5px;font-weight:800;letter-spacing:.02em;line-height:1.1;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.mv-chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 0 16px rgba(184,255,46,.35);}
-.mv-chip.active .mv-en{opacity:.8;}
-.mv-chip:active{transform:scale(.97);}
-.mv-add{margin-top:10px;width:100%;min-height:44px;border-radius:12px;background:transparent;border:1px dashed var(--line2);color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;}
-.mv-add svg{width:15px;height:15px;}
+/* 1줄 · 3열 트리거 바 */
+.mv-triggers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:1px;}
+.mv-trig{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:46px;padding:0 5px;border-radius:13px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background .14s,border-color .14s,box-shadow .14s,color .14s,transform .08s;}
+.mv-trig:active{transform:scale(.97);}
+.mv-trig-label{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.mv-trig-n{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font:800 10.5px var(--font);font-variant-numeric:tabular-nums;}
+.mv-trig-chev{flex:0 0 auto;width:12px;height:12px;color:var(--muted);transition:transform .18s ease,color .14s;}
+.mv-trig.has-sel{border-color:rgba(184,255,46,.28);background:linear-gradient(180deg,rgba(184,255,46,.11),rgba(184,255,46,.03));}
+.mv-trig.has-sel .mv-trig-chev{color:var(--accent);}
+.mv-trig.open{border-color:rgba(184,255,46,.72);background:var(--surface2);box-shadow:0 0 0 3px var(--accent-soft),0 0 18px rgba(184,255,46,.22);}
+.mv-trig.open .mv-trig-chev{transform:rotate(180deg);color:var(--accent);}
+/* 선택된 종목 태그 줄 (풀업 × · 토투바 ×) */
+.mv-sel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;}
+.mv-sel-tag{display:inline-flex;align-items:center;gap:1px;min-height:30px;padding:0 2px 0 10px;border-radius:99px;background:var(--accent-soft);border:1px solid rgba(184,255,46,.24);color:var(--accent);font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;}
+.mv-sel-x{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:none;background:transparent;color:var(--accent);cursor:pointer;padding:0;transition:background .12s;}
+.mv-sel-x svg{width:10px;height:10px;}
+.mv-sel-x:active{background:rgba(184,255,46,.24);}
+.mv-weights{margin-top:12px;}
+.mv-weights .mv-group{margin:0 2px 6px;}
+/* 플로팅 드롭다운 팝오버 */
+.mv-pop{position:absolute;inset:0;z-index:55;pointer-events:none;}
+.mv-pop[hidden]{display:none;}
+.mv-pop-backdrop{position:absolute;background:rgba(4,6,9,.46);animation:fadeIn .16s ease both;pointer-events:auto;}
+.mv-pop-bd-top{left:0;right:0;top:0;}
+.mv-pop-bd-bot{left:0;right:0;bottom:0;}
+.mv-pop-bd-l{left:0;}
+.mv-pop-bd-r{right:0;}
+.mv-pop-panel{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:rgba(28,32,41,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 26px 60px rgba(0,0,0,.62),0 8px 20px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;animation:mvPopIn .16s cubic-bezier(.2,.8,.25,1) both;transform-origin:top center;}
+.mv-pop-panel[data-side="top"]{transform-origin:bottom center;}
+@keyframes mvPopIn{from{opacity:0;transform:translateY(-6px) scale(.985);}to{opacity:1;transform:none;}}
+.mv-pop-scroll{flex:0 1 auto;min-height:0;max-height:280px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 0 4px;scrollbar-width:thin;scrollbar-color:rgba(184,255,46,.34) transparent;}
+.mv-pop-scroll::-webkit-scrollbar{width:4px;}
+.mv-pop-scroll::-webkit-scrollbar-track{background:transparent;}
+.mv-pop-scroll::-webkit-scrollbar-thumb{background:rgba(184,255,46,.30);border-radius:99px;}
+.mv-pop-group{position:sticky;top:0;z-index:1;margin:0;padding:9px 16px 5px;background:rgba(28,32,41,.985);font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);}
+.mv-pop-sec:first-child .mv-pop-group{padding-top:4px;}
+.mv-pop-row{display:flex;align-items:center;gap:9px;width:calc(100% - 12px);margin:1px 6px;min-height:44px;padding:0 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);cursor:pointer;text-align:left;transition:background .1s,border-color .1s;}
+.mv-pop-row:active{background:rgba(255,255,255,.07);}
+.mv-chk{flex:0 0 18px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.15);transition:color .12s;}
+.mv-chk svg{width:15px;height:15px;display:block;}
+.mv-row-ko{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;letter-spacing:-.01em;color:#CDD3DD;}
+.mv-row-en{margin-left:auto;flex:0 0 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);opacity:.62;}
+.mv-pop-row.sel{background:rgba(184,255,46,.09);border-color:rgba(184,255,46,.20);}
+.mv-pop-row.sel .mv-chk{color:var(--accent);filter:drop-shadow(0 0 5px rgba(184,255,46,.55));}
+.mv-pop-row.sel .mv-row-ko{color:#FFFFFF;font-weight:800;}
+.mv-pop-row.sel .mv-row-en{color:var(--accent);opacity:.85;}
+.mv-pop-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 10px;border-top:1px solid rgba(255,255,255,.09);background:rgba(20,23,30,.72);}
+.mv-pop-add{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:11px;border:1px dashed rgba(255,255,255,.18);background:transparent;color:var(--accent);font-size:12.5px;font-weight:800;cursor:pointer;}
+.mv-pop-add svg{width:14px;height:14px;}
+.mv-pop-add:active{background:var(--accent-soft);}
+.mv-pop-done{flex:0 0 auto;min-height:42px;padding:0 22px;border-radius:11px;border:none;background:var(--accent);color:var(--accent-ink);font-size:13.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 6px 18px rgba(184,255,46,.20);transition:transform .08s,filter .12s;}
+.mv-pop-done:active{transform:scale(.97);filter:brightness(.96);}
 .wt-list{display:flex;flex-direction:column;gap:8px;}
 .wt-card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;}
 .wt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -172,7 +200,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .detect-status.empty{background:var(--surface2);border-color:var(--line);color:var(--muted);}
 textarea.input.auto-flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 0 16px rgba(184,255,46,.25);}
 @keyframes autoPop{0%{box-shadow:0 0 0 0 rgba(184,255,46,.7);}100%{box-shadow:0 0 0 10px rgba(184,255,46,0);}}
-.mv-chip.auto-pop{animation:autoPop .85s ease-out 1;}
+.mv-pop-row.auto-pop,.mv-trig.auto-pop{animation:autoPop .85s ease-out 1;}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 9px;}
 .sec-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;}
 .sec-head .meta{font-size:12px;color:var(--muted);font-weight:600;}
@@ -436,7 +464,7 @@ input[type=date].input{color-scheme:dark;}
 <div id="app">
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
-    <span class="appbar-meta">SWEATLOG<i>v1.3.1</i></span>
+    <span class="appbar-meta">SWEATLOG<i>v1.3.2</i></span>
   </header>
 
   <main id="main">
@@ -476,8 +504,9 @@ input[type=date].input{color-scheme:dark;}
         </div>
 
         <p class="flabel mv-flabel"><span class="mv-flabel-l">종목 선택 <button type="button" class="sync-toggle on" id="autoSyncToggle" aria-pressed="true">와드 자동 입력 ON</button></span><span class="opt" id="mvCount">여러 개 탭해서 고르기</span></p>
-        <div class="seg mv-tabs" id="mvTabs" role="tablist" aria-label="종목 분류"></div>
-        <div class="mv-panel" id="mvPanel"></div>
+        <div class="mv-triggers" id="mvTriggers" role="group" aria-label="종목 분류 — 탭해서 종목 고르기"></div>
+        <div class="mv-sel" id="mvSel" aria-label="선택된 종목" hidden></div>
+        <div class="mv-weights" id="mvWeights" hidden></div>
 
         <p class="flabel">스코어</p>
         <div class="score-row" id="scoreFields"></div>
@@ -648,6 +677,21 @@ input[type=date].input{color-scheme:dark;}
       <span>기록</span>
     </button>
   </nav>
+
+  <!-- v1.3.2: 넷플릭스형 종목 드롭다운 팝오버 — 배경은 트리거 바를 비워 둔 4조각(그래야 다른 분류 버튼을 바로 누를 수 있음) -->
+  <div class="mv-pop" id="mvPop" hidden>
+    <div class="mv-pop-backdrop mv-pop-bd-top" id="mvPopBdTop" data-mv-pop-close></div>
+    <div class="mv-pop-backdrop mv-pop-bd-bot" id="mvPopBdBot" data-mv-pop-close></div>
+    <div class="mv-pop-backdrop mv-pop-bd-l" id="mvPopBdL" data-mv-pop-close></div>
+    <div class="mv-pop-backdrop mv-pop-bd-r" id="mvPopBdR" data-mv-pop-close></div>
+    <div class="mv-pop-panel" id="mvPopPanel" role="dialog" aria-modal="true" aria-label="종목 선택 메뉴">
+      <div class="mv-pop-scroll" id="mvPopScroll" role="listbox" aria-multiselectable="true" aria-label="종목 목록"></div>
+      <div class="mv-pop-foot">
+        <button type="button" class="mv-pop-add" id="mvPopAdd" data-add-custom="gymnastics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>직접 추가</button>
+        <button type="button" class="mv-pop-done" id="mvPopDone">완료</button>
+      </div>
+    </div>
+  </div>
 
   <div class="sheet-wrap" id="sheetWrap" hidden>
     <div class="sheet-backdrop" data-close></div>
@@ -1130,6 +1174,7 @@ let autoPicked = new Set();
 let detectTimer = null;
 let detectFlashTimer = null;
 let lastDetect = [];
+let mvPopOpen = false; // v1.3.2: 종목 드롭다운 팝오버 열림 여부
 
 function renderAutoSyncToggle(){
   const b = $('#autoSyncToggle'); if(!b) return;
@@ -1197,7 +1242,11 @@ function runAutoDetect(opts){
   }
   if(needsRender){
     renderMovements();
-    added.forEach(id => { const el = $('#mvPanel [data-mv="' + id + '"]'); if(el){ el.classList.add('auto-pop'); setTimeout(() => el.classList.remove('auto-pop'), 900); } });
+    added.forEach(id => {
+      const m = movementById(id);
+      const el = mvPopOpen ? $('#mvPopScroll [data-mv="' + id + '"]') : $('#mvTriggers [data-mvcat="' + (m && m.cat) + '"]');
+      if(el){ el.classList.add('auto-pop'); setTimeout(() => el.classList.remove('auto-pop'), 900); }
+    });
   }
   renderDetectStatus(detected.filter(d => !autoDismissed.has(d.id) && form.movements.indexOf(d.id) >= 0));
   if(opts.feedback){
@@ -1229,22 +1278,42 @@ function renderCond(){
   const ct = COND_TEXT[form.knee] || COND_TEXT[3];
   $('#condHint').innerHTML = `<span><span class="dot"></span><b>${form.knee} · ${ct[0]}</b> — ${ct[1]}</span>`;
 }
-function mvChipHtml(m){
-  const on = form.movements.indexOf(m.id) >= 0;
-  const isCustom = m.id.indexOf('c-') === 0;
-  const sub = isCustom ? (m.en || '내 종목') : (m.en || '');
-  return `<button type="button" class="mv-chip${on?' active':''}" data-mv="${esc(m.id)}" aria-pressed="${on?'true':'false'}"><span class="mv-ko">${esc(m.ko)}</span>${sub ? `<span class="mv-en">${esc(sub)}</span>` : ''}</button>`;
-}
 function mvCountIn(cat){
   return form.movements.filter(id => { const m = movementById(id); return m && m.cat === cat; }).length;
 }
-function renderMvTabs(){
-  $('#mvTabs').innerHTML = MV_CATS.map(c => {
-    const n = mvCountIn(c.key);
-    return `<button type="button" role="tab" aria-selected="${form.mvCat===c.key?'true':'false'}" data-mvcat="${c.key}" class="${form.mvCat===c.key?'active':''}">${esc(c.ko)}${n ? `<span class="mv-n">${n}</span>` : ''}</button>`;
+/* v1.3.2: 1줄·3열 트리거 바 + 선택 태그 줄 + 넷플릭스형 체크 목록 팝오버 */
+function mvTriggerHtml(c){
+  const n = mvCountIn(c.key);
+  const open = mvPopOpen && form.mvCat === c.key;
+  return `<button type="button" class="mv-trig${n?' has-sel':''}${open?' open':''}" data-mvcat="${esc(c.key)}" aria-haspopup="true" aria-expanded="${open?'true':'false'}"><span class="mv-trig-label">${esc(c.ko)}</span>${n ? `<span class="mv-trig-n">${n}</span>` : ''}<svg class="mv-trig-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+}
+function mvSelHtml(){
+  return form.movements.map(id => {
+    const m = movementById(id); if(!m || m.missing) return '';
+    return `<span class="mv-sel-tag"><span class="mv-sel-ko">${esc(m.ko)}</span><button type="button" class="mv-sel-x" data-mv-remove="${esc(id)}" aria-label="${esc(m.ko)} 선택 해제">${ICON.close}</button></span>`;
   }).join('');
+}
+function mvRowHtml(m){
+  const on = form.movements.indexOf(m.id) >= 0;
+  const isCustom = m.id.indexOf('c-') === 0;
+  const sub = isCustom ? (m.en || '내 종목') : (m.en || '');
+  return `<button type="button" class="mv-pop-row${on?' sel':''}" data-mv="${esc(m.id)}" role="option" aria-selected="${on?'true':'false'}"><span class="mv-chk" aria-hidden="true">${ICON.check}</span><span class="mv-row-ko">${esc(m.ko)}</span>${sub ? `<span class="mv-row-en">${esc(sub)}</span>` : ''}</button>`;
+}
+function renderMvTriggers(){
+  $('#mvTriggers').innerHTML = MV_CATS.map(mvTriggerHtml).join('');
   const total = form.movements.length;
   $('#mvCount').textContent = total ? `${total}개 선택됨` : '여러 개 탭해서 고르기';
+}
+function renderMvSel(){
+  const box = $('#mvSel'); const html = mvSelHtml();
+  box.innerHTML = html; box.hidden = !html;
+}
+function renderMvWeights(){
+  const box = $('#mvWeights');
+  const sel = form.movements.filter(id => { const m = movementById(id); return m && m.cat === 'strength'; });
+  if(!sel.length){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = `<p class="mv-group">동작별 무게 <small>lb / kg</small></p><div class="wt-list">${sel.map(id => wtCardHtml(movementById(id))).join('')}</div>`;
 }
 function wtCardHtml(m){
   const w = form.weights[m.id] || (form.weights[m.id] = { value:'', unit:'lb', note:'' });
@@ -1259,43 +1328,112 @@ function wtCardHtml(m){
     </div>
   </div>`;
 }
-function updateMvScrollFade(){
-  const sc = document.getElementById('mvScroll'); if(!sc) return;
-  const wrap = sc.parentElement; if(!wrap) return;
-  const scrollable = sc.scrollHeight > sc.clientHeight + 2;
-  wrap.classList.toggle('scrollable', scrollable);
-  wrap.classList.toggle('at-bottom', sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);
-}
-function renderMvPanel(){
+function renderMvPopList(resetScroll){
+  const sc = document.getElementById('mvPopScroll'); if(!sc) return;
   const cat = form.mvCat;
-  const prev = document.getElementById('mvScroll');
-  const keepTop = (prev && prev.dataset.cat === cat) ? prev.scrollTop : 0;
-  let html = '';
-  if(cat === 'strength'){
-    const sel = form.movements.filter(id => { const m = movementById(id); return m && m.cat === 'strength'; });
-    if(sel.length){
-      html += `<p class="mv-group">동작별 무게 <small>lb / kg</small></p><div class="wt-list">${sel.map(id => wtCardHtml(movementById(id))).join('')}</div>`;
-    }
-  }
+  const keepTop = (!resetScroll && sc.dataset.cat === cat) ? sc.scrollTop : 0;
   let box = '';
   (MV_GROUPS[cat] || []).forEach(g => {
     const items = MOVEMENTS.filter(m => m.cat === cat && m.group === g);
-    box += `<div class="mv-sec"><p class="mv-group">${esc(g)}</p><div class="mv-grid">${items.map(mvChipHtml).join('')}</div></div>`;
+    if(!items.length) return;
+    box += `<div class="mv-pop-sec"><p class="mv-pop-group">${esc(g)}</p>${items.map(mvRowHtml).join('')}</div>`;
   });
   const cust = customMovements().filter(m => m.cat === cat);
-  if(cust.length) box += `<div class="mv-sec"><p class="mv-group">직접 추가</p><div class="mv-grid">${cust.map(mvChipHtml).join('')}</div></div>`;
-  const catKo = (MV_CATS.find(c => c.key === cat) || {}).ko || '종목';
-  html += `<div class="mv-scroll-wrap"><div class="mv-scroll" id="mvScroll" data-cat="${esc(cat)}" tabindex="0" role="group" aria-label="${esc(catKo)} 종목 목록 — 3열, 위아래로 스크롤">${box}</div><p class="mv-scroll-foot" aria-hidden="true">▼ 스크롤해서 더 보기</p></div>`;
-  html += `<button type="button" class="mv-add" data-add-custom="${cat}">${ICON.plus} 직접 추가</button>`;
-  $('#mvPanel').innerHTML = html;
-  const sc = document.getElementById('mvScroll');
-  if(sc){
-    if(keepTop){ sc.style.scrollBehavior = 'auto'; sc.scrollTop = keepTop; sc.style.scrollBehavior = ''; }
-    sc.addEventListener('scroll', updateMvScrollFade, { passive:true });
-    updateMvScrollFade();
+  if(cust.length) box += `<div class="mv-pop-sec"><p class="mv-pop-group">직접 추가</p>${cust.map(mvRowHtml).join('')}</div>`;
+  sc.innerHTML = box;
+  sc.dataset.cat = cat;
+  sc.setAttribute('aria-label', ((MV_CATS.find(c => c.key === cat) || {}).ko || '종목') + ' 종목 목록');
+  sc.style.scrollBehavior = 'auto';
+  sc.scrollTop = keepTop;
+  sc.style.scrollBehavior = '';
+  const add = $('#mvPopAdd');
+  if(add) add.dataset.addCustom = cat;
+}
+function mvPanelNeed(){
+  const sc = $('#mvPopScroll'), foot = $('.mv-pop-foot');
+  const listH = Math.min(sc ? sc.scrollHeight : 0, 280);
+  const footH = foot ? foot.offsetHeight : 0;
+  return listH + footH + 2;
+}
+function positionMvPop(opts){
+  opts = opts || {};
+  const pop = $('#mvPop'), panel = $('#mvPopPanel'), bar = $('#mvTriggers'), app = $('#app');
+  if(!pop || pop.hidden || !panel || !bar || !app) return;
+  let ab = app.getBoundingClientRect(), tb = bar.getBoundingClientRect();
+  const gap = 8, side = 12;
+  const width = Math.min(tb.width, ab.width - side * 2);
+  let left = tb.left - ab.left;
+  if(left < side) left = side;
+  if(left + width > ab.width - side) left = ab.width - width - side;
+  panel.style.left = Math.round(left) + 'px';
+  panel.style.width = Math.round(width) + 'px';
+  const need = mvPanelNeed();
+  const tabEl = $('.tabbar');
+  const bottomLimit = tabEl ? (tabEl.getBoundingClientRect().top - ab.top) : ab.height;
+  const space = () => ({
+    below: bottomLimit - (tb.bottom - ab.top) - gap - 8,
+    above: (tb.top - ab.top) - gap - 8,
+  });
+  let sp = space();
+  // v1.3.2: 기본은 버튼 줄 “바로 아래”로 연다. 아래 공간이 모자라면 폼을 살짝 올려 공간을 만든다(탭바는 가리지 않게).
+  if(opts.scrollForRoom && sp.below < need){
+    const main = $('#main');
+    const canScroll = Math.max(0, main.scrollHeight - main.clientHeight - main.scrollTop);
+    const dy = Math.min(need - sp.below + 8, canScroll);
+    if(dy > 0){
+      main.scrollTop = main.scrollTop + dy;
+      ab = app.getBoundingClientRect(); tb = bar.getBoundingClientRect();
+      sp = space();
+    }
+  }
+  const spaceBelow = sp.below, spaceAbove = sp.above;
+  const topEdge = tb.top - ab.top, bottomEdge = tb.bottom - ab.top;
+  // 드롭다운 바깥 어두운 배경은 트리거 바 영역을 비워 둔 4조각 — 다른 분류 버튼을 바로 누를 수 있다
+  const holeTop = Math.max(0, Math.round(topEdge - 4)), holeBot = Math.round(bottomEdge + 4);
+  const bT = $('#mvPopBdTop'), bB = $('#mvPopBdBot'), bL = $('#mvPopBdL'), bR = $('#mvPopBdR');
+  if(bT){ bT.style.top = '0px'; bT.style.height = holeTop + 'px'; }
+  if(bB){ bB.style.top = holeBot + 'px'; bB.style.bottom = '0px'; }
+  if(bL){ bL.style.top = holeTop + 'px'; bL.style.height = Math.max(0, holeBot - holeTop) + 'px'; bL.style.width = Math.max(0, Math.round(tb.left - ab.left - 2)) + 'px'; }
+  if(bR){ bR.style.top = holeTop + 'px'; bR.style.height = Math.max(0, holeBot - holeTop) + 'px'; bR.style.width = Math.max(0, Math.round(ab.right - tb.right - 2)) + 'px'; }
+  if(spaceBelow < need && spaceAbove > spaceBelow){
+    // 그래도 아래가 너무 좁은 예외 상황(폼 끝 등)에서만 위로 연다
+    panel.dataset.side = 'top';
+    panel.style.top = 'auto';
+    panel.style.bottom = Math.round(ab.height - topEdge + gap) + 'px';
+    panel.style.maxHeight = Math.max(160, Math.min(spaceAbove, 420)) + 'px';
+  } else {
+    panel.dataset.side = 'bottom';
+    panel.style.bottom = 'auto';
+    panel.style.top = Math.round(bottomEdge + gap) + 'px';
+    panel.style.maxHeight = Math.max(160, Math.min(spaceBelow, 420)) + 'px';
   }
 }
-function renderMovements(){ renderMvTabs(); renderMvPanel(); }
+function openMvPop(catKey){
+  if(!MV_CATS.some(c => c.key === catKey)) return;
+  form.mvCat = catKey;
+  const pop = $('#mvPop'); if(!pop) return;
+  mvPopOpen = true;
+  pop.hidden = false;
+  renderMvTriggers();
+  renderMvPopList(true);
+  positionMvPop({ scrollForRoom: true });
+}
+function closeMvPop(){
+  if(!mvPopOpen) return;
+  mvPopOpen = false;
+  const pop = $('#mvPop'); if(pop) pop.hidden = true;
+  renderMvTriggers();
+}
+function toggleMvPop(catKey){
+  if(mvPopOpen && form.mvCat === catKey) closeMvPop();
+  else openMvPop(catKey);
+}
+function renderMovements(){
+  renderMvTriggers();
+  renderMvSel();
+  renderMvWeights();
+  if(mvPopOpen){ renderMvPopList(false); positionMvPop(); }
+}
 function toggleMovement(id, source){
   const m = movementById(id); if(!m || m.missing) return;
   const fromUser = source !== 'auto';
@@ -1442,6 +1580,7 @@ function resetForm(keepDate){
   form.knee = 3; form.editingId = null; form.createdAt = null; form.sample = false;
   if(!keepDate) form.date = todayISO();
   resetAutoSyncState();
+  closeMvPop();
   renderWodForm();
 }
 function renderWodForm(){
@@ -2190,6 +2329,7 @@ function importJsonFile(file){
 
 /* ================= tabs & routing ================= */
 function switchTab(tab){
+  closeMvPop();
   ui.tab = tab;
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
   $$('.tab-btn').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
@@ -2218,25 +2358,31 @@ function bindEvents(){
   $('#wodText').addEventListener('input', e => { form.wodText = e.target.value; scheduleAutoDetect(); });
   $('#wodTitle').addEventListener('input', e => { form.title = e.target.value; });
   $('#wodNotes').addEventListener('input', e => { form.notes = e.target.value; });
-  $('#mvTabs').addEventListener('click', e => { const b = e.target.closest('[data-mvcat]'); if(!b) return; form.mvCat = b.dataset.mvcat; renderMovements(); });
+  $('#mvTriggers').addEventListener('click', e => { const b = e.target.closest('[data-mvcat]'); if(!b) return; toggleMvPop(b.dataset.mvcat); });
+  $('#mvSel').addEventListener('click', e => { const x = e.target.closest('[data-mv-remove]'); if(!x) return; toggleMovement(x.dataset.mvRemove, 'user'); });
+  $('#mvPop').addEventListener('click', e => {
+    if(e.target.closest('[data-mv-pop-close]') || e.target.closest('#mvPopDone')){ closeMvPop(); return; }
+    const add = e.target.closest('[data-add-custom]'); if(add){ openCustomSheet(add.dataset.addCustom || form.mvCat); return; }
+    const row = e.target.closest('[data-mv]'); if(row){ toggleMovement(row.dataset.mv, 'user'); return; }
+  });
+  window.addEventListener('resize', () => { if(mvPopOpen) positionMvPop(); });
+  $('#main').addEventListener('scroll', () => { if(mvPopOpen) positionMvPop(); }, { passive:true });
   $('#autoSyncToggle').addEventListener('click', () => {
     prefs.autoSync = !prefs.autoSync; savePrefs(); renderAutoSyncToggle();
     toast(prefs.autoSync ? '와드 자동 입력을 켰어요' : '와드 자동 입력을 껐어요');
   });
   $('#autoCheckBtn').addEventListener('click', () => { clearTimeout(detectTimer); autoDismissed.clear(); runAutoDetect({ feedback:true }); });
-  $('#mvPanel').addEventListener('click', e => {
-    const chip = e.target.closest('[data-mv]'); if(chip){ toggleMovement(chip.dataset.mv, 'user'); return; }
-    const add = e.target.closest('[data-add-custom]'); if(add){ openCustomSheet(add.dataset.addCustom); return; }
+  $('#mvWeights').addEventListener('click', e => {
     const u = e.target.closest('[data-wt-unit] [data-u]');
     if(u){
       const id = u.closest('[data-wt-unit]').dataset.wtUnit;
       const w = form.weights[id]; if(!w) return;
       w.unit = u.dataset.u; w.auto = false;
-      $$('[data-wt-unit="' + id + '"] button', $('#mvPanel')).forEach(x => x.classList.toggle('active', x === u));
-      const sf = $('[data-wt-suffix="' + id + '"]', $('#mvPanel')); if(sf) sf.textContent = w.unit;
+      $$('[data-wt-unit="' + id + '"] button', $('#mvWeights')).forEach(x => x.classList.toggle('active', x === u));
+      const sf = $('[data-wt-suffix="' + id + '"]', $('#mvWeights')); if(sf) sf.textContent = w.unit;
     }
   });
-  $('#mvPanel').addEventListener('input', e => {
+  $('#mvWeights').addEventListener('input', e => {
     const wt = e.target.closest('[data-wt-weight]');
     if(wt){ const w = form.weights[wt.dataset.wtWeight] || (form.weights[wt.dataset.wtWeight] = { value:'', unit:'lb', note:'' }); w.value = wt.value; w.auto = false; return; }
     const nt = e.target.closest('[data-wt-note]');
@@ -2322,7 +2468,7 @@ function bindEvents(){
   $('#sheetBody').addEventListener('input', e => {
     if(e.target.id === 'goalRange'){ $('#goalProgLabel').innerHTML = e.target.value + '<small>%</small>'; }
   });
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+  document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(!$('#sheetWrap').hidden) closeSheet(); else closeMvPop(); });
 
   // timer
   $('#timerModes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if(b) timerSetMode(b.dataset.mode); });
