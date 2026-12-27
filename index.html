@@ -115,7 +115,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .cond-hint b{color:var(--text);font-weight:700;}
 .cond-hint .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px;}
 .wod-textarea{min-height:112px;line-height:1.5;}
-/* ---------- movement picker (v1.2) ---------- */
+/* ---------- movement picker (v1.2 · v1.3.1: 3열 컴팩트 스크롤) ---------- */
 .mv-tabs{width:100%;}
 .mv-tabs button{min-height:44px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;}
 .mv-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font:800 10.5px var(--font);font-variant-numeric:tabular-nums;}
@@ -124,9 +124,22 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .mv-group{margin:12px 2px 6px;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);}
 .mv-group:first-child{margin-top:0;}
 .mv-group small{font-weight:700;opacity:.75;margin-left:4px;letter-spacing:0;}
-.mv-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.mv-chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 11px;border-radius:12px;background:var(--surface2);border:1px solid transparent;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer;transition:background .12s,color .12s,box-shadow .12s,transform .08s;}
-.mv-chip .mv-en{font-size:9.5px;font-weight:800;letter-spacing:.02em;opacity:.65;}
+.mv-scroll-wrap{position:relative;margin-top:2px;}
+.mv-scroll{max-height:240px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:0 5px 2px 1px;margin-right:-4px;scrollbar-width:thin;scrollbar-color:rgba(184,255,46,.34) transparent;}
+.mv-scroll::-webkit-scrollbar{width:4px;}
+.mv-scroll::-webkit-scrollbar-track{background:transparent;}
+.mv-scroll::-webkit-scrollbar-thumb{background:rgba(184,255,46,.30);border-radius:99px;}
+.mv-scroll-wrap::after{content:'';position:absolute;left:0;right:4px;top:calc(100% - 18px);height:18px;background:linear-gradient(180deg,rgba(24,28,35,0),rgba(24,28,35,.90) 100%);border-radius:0 0 12px 12px;pointer-events:none;opacity:0;transition:opacity .18s;}
+.mv-scroll-wrap.scrollable:not(.at-bottom)::after{opacity:1;}
+.mv-scroll-foot{margin:3px 0 0;min-height:14px;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.05em;line-height:14px;color:var(--muted);opacity:.8;visibility:hidden;transition:opacity .18s;}
+.mv-scroll-wrap.scrollable:not(.at-bottom) .mv-scroll-foot{visibility:visible;}
+.mv-sec + .mv-sec{margin-top:1px;}
+.mv-scroll .mv-group{margin:7px 2px 4px;font-size:10px;letter-spacing:.06em;}
+.mv-scroll .mv-sec:first-child .mv-group{margin-top:3px;}
+.mv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+.mv-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:4px 5px 5px;border-radius:11px;background:var(--surface2);border:1px solid transparent;color:var(--muted);cursor:pointer;text-align:center;transition:background .12s,color .12s,box-shadow .12s,transform .08s;}
+.mv-ko{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:12px;font-weight:700;line-height:1.16;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;}
+.mv-en{display:block;max-width:100%;font-size:8.5px;font-weight:800;letter-spacing:.02em;line-height:1.1;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mv-chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 0 16px rgba(184,255,46,.35);}
 .mv-chip.active .mv-en{opacity:.8;}
 .mv-chip:active{transform:scale(.97);}
@@ -423,7 +436,7 @@ input[type=date].input{color-scheme:dark;}
 <div id="app">
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
-    <span class="appbar-meta">SWEATLOG<i>v1.3</i></span>
+    <span class="appbar-meta">SWEATLOG<i>v1.3.1</i></span>
   </header>
 
   <main id="main">
@@ -1220,7 +1233,7 @@ function mvChipHtml(m){
   const on = form.movements.indexOf(m.id) >= 0;
   const isCustom = m.id.indexOf('c-') === 0;
   const sub = isCustom ? (m.en || '내 종목') : (m.en || '');
-  return `<button type="button" class="mv-chip${on?' active':''}" data-mv="${esc(m.id)}" aria-pressed="${on?'true':'false'}">${esc(m.ko)}${sub ? `<span class="mv-en">${esc(sub)}</span>` : ''}</button>`;
+  return `<button type="button" class="mv-chip${on?' active':''}" data-mv="${esc(m.id)}" aria-pressed="${on?'true':'false'}"><span class="mv-ko">${esc(m.ko)}</span>${sub ? `<span class="mv-en">${esc(sub)}</span>` : ''}</button>`;
 }
 function mvCountIn(cat){
   return form.movements.filter(id => { const m = movementById(id); return m && m.cat === cat; }).length;
@@ -1246,8 +1259,17 @@ function wtCardHtml(m){
     </div>
   </div>`;
 }
+function updateMvScrollFade(){
+  const sc = document.getElementById('mvScroll'); if(!sc) return;
+  const wrap = sc.parentElement; if(!wrap) return;
+  const scrollable = sc.scrollHeight > sc.clientHeight + 2;
+  wrap.classList.toggle('scrollable', scrollable);
+  wrap.classList.toggle('at-bottom', sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);
+}
 function renderMvPanel(){
   const cat = form.mvCat;
+  const prev = document.getElementById('mvScroll');
+  const keepTop = (prev && prev.dataset.cat === cat) ? prev.scrollTop : 0;
   let html = '';
   if(cat === 'strength'){
     const sel = form.movements.filter(id => { const m = movementById(id); return m && m.cat === 'strength'; });
@@ -1255,14 +1277,23 @@ function renderMvPanel(){
       html += `<p class="mv-group">동작별 무게 <small>lb / kg</small></p><div class="wt-list">${sel.map(id => wtCardHtml(movementById(id))).join('')}</div>`;
     }
   }
+  let box = '';
   (MV_GROUPS[cat] || []).forEach(g => {
     const items = MOVEMENTS.filter(m => m.cat === cat && m.group === g);
-    html += `<p class="mv-group">${esc(g)}</p><div class="mv-chips">${items.map(mvChipHtml).join('')}</div>`;
+    box += `<div class="mv-sec"><p class="mv-group">${esc(g)}</p><div class="mv-grid">${items.map(mvChipHtml).join('')}</div></div>`;
   });
   const cust = customMovements().filter(m => m.cat === cat);
-  if(cust.length) html += `<p class="mv-group">직접 추가</p><div class="mv-chips">${cust.map(mvChipHtml).join('')}</div>`;
+  if(cust.length) box += `<div class="mv-sec"><p class="mv-group">직접 추가</p><div class="mv-grid">${cust.map(mvChipHtml).join('')}</div></div>`;
+  const catKo = (MV_CATS.find(c => c.key === cat) || {}).ko || '종목';
+  html += `<div class="mv-scroll-wrap"><div class="mv-scroll" id="mvScroll" data-cat="${esc(cat)}" tabindex="0" role="group" aria-label="${esc(catKo)} 종목 목록 — 3열, 위아래로 스크롤">${box}</div><p class="mv-scroll-foot" aria-hidden="true">▼ 스크롤해서 더 보기</p></div>`;
   html += `<button type="button" class="mv-add" data-add-custom="${cat}">${ICON.plus} 직접 추가</button>`;
   $('#mvPanel').innerHTML = html;
+  const sc = document.getElementById('mvScroll');
+  if(sc){
+    if(keepTop){ sc.style.scrollBehavior = 'auto'; sc.scrollTop = keepTop; sc.style.scrollBehavior = ''; }
+    sc.addEventListener('scroll', updateMvScrollFade, { passive:true });
+    updateMvScrollFade();
+  }
 }
 function renderMovements(){ renderMvTabs(); renderMvPanel(); }
 function toggleMovement(id, source){
