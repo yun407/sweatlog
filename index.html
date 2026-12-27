@@ -406,8 +406,9 @@ input[type=date].input{color-scheme:dark;}
 .stat-val{display:flex;align-items:baseline;gap:3px;font-size:12px;font-weight:700;color:var(--muted);}
 .stat-val b{font:700 31px/1 var(--display);color:var(--text);letter-spacing:.01em;}
 .stat-val small{font-size:12px;font-weight:700;color:var(--muted);}
-.pips{display:flex;gap:4px;margin-top:3px;}
-.pips i{flex:1 1 0;height:4px;border-radius:99px;background:var(--surface2);}
+/* v1.3.6: 이번 주 7칸(월~일) — 7개도 카드 안에 나란히 들어가도록 간격을 조금 좁힘 */
+.pips{display:flex;gap:3px;margin-top:3px;}
+.pips i{flex:1 1 0;min-width:0;height:4px;border-radius:99px;background:var(--surface2);}
 .pips i.on{background:var(--accent);}
 .vol-strip{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:12px 14px;border-radius:18px;}
 .vol-strip .vl{display:flex;flex-direction:column;gap:2px;}
@@ -510,7 +511,7 @@ input[type=date].input{color-scheme:dark;}
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
     <div class="appbar-right">
-      <span class="appbar-meta">SWEATLOG<i>v1.3.5</i></span>
+      <span class="appbar-meta">SWEATLOG<i>v1.3.6</i></span>
       <button type="button" class="gear-btn" id="settingsBtn" aria-label="설정 · 데이터 관리" aria-haspopup="dialog" aria-expanded="false" title="설정 · 데이터 관리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
@@ -673,7 +674,7 @@ input[type=date].input{color-scheme:dark;}
       <div id="historyMain">
       <div class="stat-row">
         <div class="stat"><span class="stat-label">이번 달 운동</span><span class="stat-val"><b id="statMonth">0</b>회</span></div>
-        <div class="stat"><span class="stat-label">이번 주</span><span class="stat-val"><b id="statWeek">0</b><small>/ 4회</small></span><div class="pips" id="weekPips"></div></div>
+        <div class="stat"><span class="stat-label">이번 주</span><span class="stat-val"><b id="statWeek">0</b><small>/ 7회</small></span><div class="pips" id="weekPips" role="img" aria-label="이번 주 기록한 요일 (월~일)"></div></div>
         <div class="stat"><span class="stat-label">연속 기록</span><span class="stat-val"><b id="statStreak">0</b>주</span></div>
       </div>
 
@@ -2439,7 +2440,8 @@ function computeStats(){
   const monthCount = real.filter(l => l.date.slice(0, 7) === ym).length;
   const ws = weekStart(today), we = addDays(ws, 6);
   const weekLogs = real.filter(l => l.date >= ws && l.date <= we);
-  const pipDates = [0,2,4,5].map(o => addDays(ws, o)).map(iso => ({ iso, on:real.some(l => l.date === iso) }));
+  /* v1.3.6: 한 주 7일(월~일) — 월요일부터 일요일까지 7칸 */
+  const pipDates = [0,1,2,3,4,5,6].map(o => addDays(ws, o)).map(iso => ({ iso, on:real.some(l => l.date === iso) }));
   let streak = 0, cur = ws;
   if(!real.some(l => l.date >= ws && l.date <= we)) cur = addDays(ws, -7);
   while(real.some(l => l.date >= cur && l.date <= addDays(cur, 6))){ streak++; cur = addDays(cur, -7); }
@@ -2452,7 +2454,7 @@ function renderStats(){
   $('#statMonth').textContent = s.monthCount;
   $('#statWeek').textContent = s.weekCount;
   $('#statStreak').textContent = s.streak;
-  $('#weekPips').innerHTML = s.pipDates.map(p => `<i class="${p.on ? 'on' : ''}"></i>`).join('');
+  $('#weekPips').innerHTML = s.pipDates.map(p => `<i class="${p.on ? 'on' : ''}" title="${DOW[dowOf(p.iso)]}요일 · ${p.on ? '기록 있음' : '기록 없음'}"></i>`).join('');
   if(s.vol > 0){
     $('#volVal').innerHTML = Math.round(s.vol).toLocaleString('en-US') + '<small>lb</small>';
     $('#volSub').textContent = '이번 주 기록 ' + s.weekCount + '회';
