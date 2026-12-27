@@ -73,7 +73,9 @@ main::-webkit-scrollbar{display:none;}
 .flabel:not(:first-child){margin-top:13px;}
 .chips{display:flex;gap:6px;}
 .chip{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;border-radius:12px;background:var(--surface2);border:1px solid transparent;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;transition:background .12s,color .12s,border-color .12s;}
-.type-chips .chip{font-size:12.5px;}
+/* v1.3.8: 와드 타입 6개 — 3열 × 2줄 균등 그리드 (AMRAP | For Time | EMOM / Strength | 유산소 | 개인운동) */
+.type-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.type-chips .chip{width:100%;font-size:12.5px;}
 .chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
 .seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px;}
 .seg button{flex:1 1 0;min-height:38px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:background .12s,color .12s;padding:0 6px;}
@@ -497,6 +499,29 @@ input[type=date].input{color-scheme:dark;}
 .toast{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:80;max-width:calc(100% - 40px);background:var(--text);color:#0F1115;font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;}
 .toast.show{opacity:1;transform:translate(-50%,0);}
 
+/* ---------- v1.3.8: 유산소 전용 입력 (러닝 · 수영 · 트레일러닝) ---------- */
+#crossfitFields{display:block;}
+#crossfitFields > .flabel:first-child,#cardioFields > .flabel:first-child{margin-top:13px;}
+.cardio-sports .chip{font-size:13.5px;min-height:46px;}
+#cardioElevBlock{margin-top:13px;}
+.cardio-pace{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;min-height:66px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(184,255,46,.11),rgba(184,255,46,.03));border:1px solid rgba(184,255,46,.28);}
+.cardio-pace.empty{background:var(--surface2);border-color:var(--line);}
+.cardio-pace-main{font:700 36px/1 var(--display);letter-spacing:.01em;color:var(--accent);white-space:nowrap;}
+.cardio-pace-unit{font-size:13px;font-weight:800;color:var(--accent);opacity:.92;}
+.cardio-pace-sub{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.cardio-pace-hint{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4;}
+.cardio-time .num-field .input{padding-right:40px;}
+.cardio-time .num-field .suffix{right:9px;font-size:11px;}
+.log-score.cardio{align-items:flex-start;}
+.log-cardio{flex:1 1 auto;min-width:0;}
+.log-cardio-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;}
+.log-cardio-line .lc-sport{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;background:var(--accent-soft);border:1px solid rgba(184,255,46,.24);color:var(--accent);font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;}
+.log-cardio-line .lc-dist{font-size:13.5px;font-weight:800;color:var(--text);white-space:nowrap;}
+.log-cardio-line .lc-time{font:700 25px/1 var(--display);letter-spacing:.01em;color:var(--text);white-space:nowrap;}
+.log-cardio-line .lc-pace{font-size:13.5px;font-weight:800;color:var(--accent);white-space:nowrap;}
+.log-cardio-sep{color:var(--muted);opacity:.55;font-weight:800;font-size:12px;}
+.log-cardio-meta{margin:5px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;}
+
 /* ---------- tab bar ---------- */
 .tabbar{flex:0 0 auto;display:flex;align-items:stretch;height:calc(62px + env(safe-area-inset-bottom));padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:rgba(14,16,20,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);}
 .tab-btn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:-.01em;border-radius:14px;min-height:48px;cursor:pointer;position:relative;padding:0;}
@@ -511,7 +536,7 @@ input[type=date].input{color-scheme:dark;}
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
     <div class="appbar-right">
-      <span class="appbar-meta">SWEATLOG<i>v1.3.7</i></span>
+      <span class="appbar-meta">SWEATLOG<i>v1.3.8</i></span>
       <button type="button" class="gear-btn" id="settingsBtn" aria-label="설정 · 데이터 관리" aria-haspopup="dialog" aria-expanded="false" title="설정 · 데이터 관리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
@@ -538,6 +563,9 @@ input[type=date].input{color-scheme:dark;}
 
         <p class="flabel">와드 타입</p>
         <div class="chips type-chips" id="typeChips"></div>
+
+        <!-- v1.3.8: 크로스핏 전용 입력 (유산소 선택 시 통째로 숨김) -->
+        <div id="crossfitFields">
 
         <p class="flabel">스케일</p>
         <div class="seg" id="scaleSeg">
@@ -578,6 +606,52 @@ input[type=date].input{color-scheme:dark;}
 
         <p class="flabel" id="wodNotesLabel">메모 <span class="opt">선택</span></p>
         <textarea class="input" id="wodNotes" placeholder="오늘 느낌, 스케일한 동작, 기타 메모…" rows="2" maxlength="300"></textarea>
+
+        </div><!-- /crossfitFields -->
+
+        <!-- v1.3.8: 유산소 전용 입력 — 러닝 · 수영 · 트레일러닝 (딱 3개) -->
+        <div id="cardioFields" hidden>
+          <p class="flabel">종목 선택 <span class="opt">러닝 · 수영 · 트레일러닝</span></p>
+          <div class="chips cardio-sports" id="cardioSportChips" role="group" aria-label="유산소 종목 선택"></div>
+
+          <p class="flabel">거리 <span class="opt" id="cardioDistOpt">소수점 가능</span></p>
+          <div class="num-field">
+            <input class="input num" id="fCardioDistance" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 5.2" autocomplete="off" aria-label="거리">
+            <span class="suffix" id="cardioDistUnit">km</span>
+          </div>
+
+          <p class="flabel">총 운동시간 <span class="opt">시 · 분 · 초</span></p>
+          <div class="score-row cardio-time">
+            <div class="num-field"><input class="input num" id="fCardioH" type="number" inputmode="numeric" min="0" placeholder="0" autocomplete="off" aria-label="시간"><span class="suffix">시간</span></div>
+            <div class="num-field"><input class="input num" id="fCardioM" type="number" inputmode="numeric" min="0" placeholder="00" autocomplete="off" aria-label="분"><span class="suffix">분</span></div>
+            <div class="num-field"><input class="input num" id="fCardioS" type="number" inputmode="numeric" min="0" max="59" placeholder="00" autocomplete="off" aria-label="초"><span class="suffix">초</span></div>
+          </div>
+
+          <p class="flabel">평균 페이스 <span class="opt">자동 계산</span></p>
+          <div class="cardio-pace empty" id="cardioPaceCard" aria-live="polite">
+            <span class="cardio-pace-main num" id="cardioPaceVal" hidden>—</span>
+            <span class="cardio-pace-unit" id="cardioPaceUnit" hidden>/km</span>
+            <span class="cardio-pace-sub num" id="cardioPaceSub" hidden></span>
+            <p class="cardio-pace-hint" id="cardioPaceHint">거리와 시간을 넣으면 자동 계산돼요</p>
+          </div>
+
+          <p class="flabel">평균 심박수 <span class="opt">선택</span></p>
+          <div class="num-field">
+            <input class="input num" id="fCardioHr" type="number" inputmode="numeric" min="0" max="260" placeholder="예: 152" autocomplete="off" aria-label="평균 심박수 (bpm)">
+            <span class="suffix">bpm</span>
+          </div>
+
+          <div id="cardioElevBlock" hidden>
+            <p class="flabel">누적 상승 고도 <span class="opt">선택 · 트레일러닝</span></p>
+            <div class="num-field">
+              <input class="input num" id="fCardioElev" type="number" inputmode="numeric" min="0" placeholder="예: 320" autocomplete="off" aria-label="누적 상승 고도 (m)">
+              <span class="suffix">m</span>
+            </div>
+          </div>
+
+          <p class="flabel"><span>메모</span><span class="opt">선택</span></p>
+          <textarea class="input" id="cardioNotes" placeholder="예: 날씨, 코스, 오늘 느낌…" rows="2" maxlength="300"></textarea>
+        </div><!-- /cardioFields -->
 
         <button class="btn-primary" id="saveWodBtn"></button>
         <button class="btn-text" id="cancelEditBtn" hidden>편집 취소</button>
@@ -810,10 +884,45 @@ const pad = n => String(n).padStart(2, '0');
 const KG_PER_LB = 0.45359237, LB_PER_KG = 2.2046226218;
 const DOW = ['일','월','화','수','목','금','토'];
 const STORAGE_KEY = 'sweatlog.v1';
-const WOD_TYPES = ['AMRAP','For Time','EMOM','Strength','Chipper'];
+const WOD_TYPES = ['AMRAP','For Time','EMOM','Strength','Cardio','Chipper'];
 /* v1.3.3: 5번째 타입은 화면에 '개인운동'으로 보인다 — 예전 저장값 'Chipper'는 그대로 읽고 표시만 바꾼다 */
-const WOD_TYPE_LABEL = { 'AMRAP':'AMRAP', 'For Time':'For Time', 'EMOM':'EMOM', 'Strength':'Strength', 'Chipper':'개인운동' };
+/* v1.3.8: 'Cardio'는 화면에 '유산소'로 보인다 — 개인운동 바로 왼쪽 */
+const WOD_TYPE_LABEL = { 'AMRAP':'AMRAP', 'For Time':'For Time', 'EMOM':'EMOM', 'Strength':'Strength', 'Cardio':'유산소', 'Chipper':'개인운동' };
 function wodTypeLabel(t){ return WOD_TYPE_LABEL[t] || t; }
+/* v1.3.8: 유산소 전용 — 종목은 딱 3개만 (러닝 · 수영 · 트레일러닝) */
+const CARDIO_SPORTS = ['러닝','수영','트레일러닝'];
+function cardioUnitOf(sport){ return sport === '수영' ? 'm' : 'km'; }
+function cardioDurationSecOf(h, m, s){
+  const hh = Math.floor(toNum(h)), mm = Math.floor(toNum(m)), ss = Math.floor(toNum(s));
+  return (hh > 0 ? hh * 3600 : 0) + (mm > 0 ? mm * 60 : 0) + (ss > 0 ? Math.min(59, ss) : 0);
+}
+function fmtCardioDuration(total){
+  const t = Math.max(0, Math.round(Number(total) || 0));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  return h > 0 ? (h + ':' + pad(m) + ':' + pad(s)) : (pad(m) + ':' + pad(s));
+}
+function fmtCardioDistance(dist, unit){
+  const d = Number(dist); if(!(d > 0)) return '';
+  if(unit === 'm') return trimNum(d) + ' m';
+  return d.toFixed(2).replace(/0$/, '') + ' km';
+}
+function cardioPaceOf(sport, distance, durationSec){
+  const d = Number(distance), t = Number(durationSec);
+  if(!(d > 0) || !(t > 0)) return null;
+  const swim = sport === '수영';
+  const per = swim ? t / (d / 100) : t / d;
+  if(!isFinite(per) || per <= 0) return null;
+  const sec = Math.max(1, Math.round(per));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  const unit = swim ? '/100m' : '/km';
+  const label = m + "'" + pad(s) + '"';
+  return { label, unit, text: label + unit };
+}
+function cardioPaceInfo(log){
+  if(!log) return null;
+  const swim = log.cardioSport === '수영' || log.cardioDistanceUnit === 'm';
+  return cardioPaceOf(swim ? '수영' : '러닝', log.cardioDistance, log.cardioDurationSec);
+}
 /* v1.3.3: AMRAP·EMOM은 제한 시간(분), For Time은 목표 라운드(R)를 드롭다운에서 고른다 */
 const WOD_PARAM_DEFS = {
   'AMRAP': { kind:'min', label:'시간', unit:'분', opts:[5,6,8,10,12,15,18,20,25,30,40], def:12, hint:'라운드 + 렙으로 기록해요' },
@@ -1231,6 +1340,16 @@ function normalizeLog(l){
   if(o.knee == null || !isFinite(Number(o.knee))) o.knee = 3;
   // v1.3.3: 예전 'Chipper' 타입은 그대로 두고(표시 라벨만 개인운동), 새 라벨로 저장된 값이 들어오면 'Chipper'로 맞춘다
   if(o.type === '개인운동') o.type = 'Chipper';
+  // v1.3.8: 유산소 — 표시명 '유산소'로 저장된 값도 'Cardio'로 맞추고 선택 필드만 정리한다
+  if(o.type === '유산소') o.type = 'Cardio';
+  if(o.type === 'Cardio'){
+    o.cardioSport = CARDIO_SPORTS.indexOf(o.cardioSport) >= 0 ? o.cardioSport : '러닝';
+    o.cardioDistanceUnit = cardioUnitOf(o.cardioSport);
+    const cd = Number(o.cardioDistance); if(isFinite(cd) && cd > 0) o.cardioDistance = Math.round(cd * 100) / 100; else delete o.cardioDistance;
+    const cs = Math.round(Number(o.cardioDurationSec)); if(isFinite(cs) && cs > 0) o.cardioDurationSec = cs; else delete o.cardioDurationSec;
+    const chr = Math.round(Number(o.cardioAvgHr)); if(isFinite(chr) && chr > 0) o.cardioAvgHr = chr; else delete o.cardioAvgHr;
+    const cel = Math.round(Number(o.cardioElevationM)); if(o.cardioSport === '트레일러닝' && isFinite(cel) && cel > 0) o.cardioElevationM = cel; else delete o.cardioElevationM;
+  }
   if(o.wodDurationMin != null){ const v = Math.round(Number(o.wodDurationMin)); if(isFinite(v) && v > 0) o.wodDurationMin = v; else delete o.wodDurationMin; }
   if(o.wodRounds != null){ const v = Math.round(Number(o.wodRounds)); if(isFinite(v) && v > 0) o.wodRounds = v; else delete o.wodRounds; }
   return o;
@@ -1270,7 +1389,7 @@ function defaultWodParams(){
   Object.keys(WOD_PARAM_DEFS).forEach(k => { o[k] = { value:String(WOD_PARAM_DEFS[k].def), custom:false }; });
   return o;
 }
-const form = { date: todayISO(), type:'AMRAP', scale:'Rx', title:'', rounds:'', reps:'', min:'', sec:'', weight:'', unit:'lb', repsSet:'', notes:'', wodText:'', movements:[], weights:{}, mvCat:'gymnastics', knee:3, editingId:null, createdAt:null, sample:false, wodParams:defaultWodParams(), nameOpen:false };
+const form = { date: todayISO(), type:'AMRAP', scale:'Rx', title:'', rounds:'', reps:'', min:'', sec:'', weight:'', unit:'lb', repsSet:'', notes:'', wodText:'', movements:[], weights:{}, mvCat:'gymnastics', knee:3, editingId:null, createdAt:null, sample:false, wodParams:defaultWodParams(), nameOpen:false, cardioSport:'러닝', cardioDistance:'', cardioH:'', cardioM:'', cardioS:'', cardioHr:'', cardioElev:'' };
 
 function customMovements(){ return Array.isArray(state.customMovements) ? state.customMovements : []; }
 function allMovements(){ return MOVEMENTS.concat(customMovements()); }
@@ -1382,7 +1501,59 @@ function syncDetectStatusOnly(){
 }
 
 function renderTypeChips(){
-  $('#typeChips').innerHTML = WOD_TYPES.map(t => `<button type="button" class="chip ${form.type===t?'active':''}" data-type="${esc(t)}">${esc(wodTypeLabel(t))}</button>`).join('');
+  $('#typeChips').innerHTML = WOD_TYPES.map(t => `<button type="button" class="chip ${form.type===t?'active':''}" data-type="${esc(t)}" aria-pressed="${form.type===t?'true':'false'}">${esc(wodTypeLabel(t))}</button>`).join('');
+}
+/* ---------- v1.3.8: 유산소 전용 폼 (러닝 · 수영 · 트레일러닝) ---------- */
+function isCardioType(){ return form.type === 'Cardio'; }
+function applyTypeSections(){
+  const cardio = isCardioType();
+  const cf = $('#crossfitFields'), cd = $('#cardioFields');
+  if(cf) cf.hidden = cardio;
+  if(cd) cd.hidden = !cardio;
+  const wn = $('#wodNotes'), cn = $('#cardioNotes');
+  if(cardio){ if(cn && document.activeElement !== cn) cn.value = form.notes; }
+  else { if(wn && document.activeElement !== wn) wn.value = form.notes; }
+}
+function updateCardioPace(){
+  const card = $('#cardioPaceCard'); if(!card) return;
+  const val = $('#cardioPaceVal'), unit = $('#cardioPaceUnit'), sub = $('#cardioPaceSub'), hint = $('#cardioPaceHint');
+  const dur = cardioDurationSecOf(form.cardioH, form.cardioM, form.cardioS);
+  const dist = toNum(form.cardioDistance);
+  const pace = cardioPaceOf(form.cardioSport, dist, dur);
+  if(!pace){
+    card.classList.add('empty');
+    val.hidden = true; unit.hidden = true; sub.hidden = true; hint.hidden = false;
+    hint.textContent = '거리와 시간을 넣으면 자동 계산돼요';
+    return;
+  }
+  card.classList.remove('empty');
+  val.hidden = false; unit.hidden = false; sub.hidden = false; hint.hidden = true;
+  val.textContent = pace.label; unit.textContent = pace.unit;
+  sub.textContent = fmtCardioDistance(dist, cardioUnitOf(form.cardioSport)) + ' · ' + fmtCardioDuration(dur);
+}
+function renderCardioForm(){
+  const box = $('#cardioSportChips'); if(!box) return;
+  box.innerHTML = CARDIO_SPORTS.map(s => `<button type="button" class="chip ${form.cardioSport===s?'active':''}" data-cardio-sport="${esc(s)}" aria-pressed="${form.cardioSport===s?'true':'false'}">${esc(s)}</button>`).join('');
+  const unit = cardioUnitOf(form.cardioSport);
+  const dist = $('#fCardioDistance');
+  if(dist){
+    if(document.activeElement !== dist) dist.value = form.cardioDistance;
+    dist.placeholder = unit === 'm' ? '예: 1000' : '예: 5.2';
+  }
+  $('#cardioDistUnit').textContent = unit;
+  const opt = $('#cardioDistOpt'); if(opt) opt.textContent = unit === 'm' ? '미터(m) 입력' : '킬로미터(km) · 소수점 가능';
+  const map = { fCardioH: form.cardioH, fCardioM: form.cardioM, fCardioS: form.cardioS, fCardioHr: form.cardioHr, fCardioElev: form.cardioElev };
+  Object.keys(map).forEach(id => { const el = document.getElementById(id); if(el && document.activeElement !== el) el.value = map[id]; });
+  $('#cardioElevBlock').hidden = form.cardioSport !== '트레일러닝';
+  const cn = $('#cardioNotes');
+  if(cn){
+    cn.placeholder = form.cardioSport === '수영' ? '예: 영법(자유형 등), 레인 길이(25m/50m), 컨디션…' : '예: 날씨, 코스, 오늘 느낌…';
+    if(document.activeElement !== cn) cn.value = form.notes;
+  }
+  updateCardioPace();
+}
+function resetCardioFields(){
+  form.cardioSport = '러닝'; form.cardioDistance = ''; form.cardioH = ''; form.cardioM = ''; form.cardioS = ''; form.cardioHr = ''; form.cardioElev = '';
 }
 /* ---------- v1.3.3: WOD 파라미터 (AMRAP·EMOM 시간 / For Time 라운드) ---------- */
 function hasWodParam(t){ return !!WOD_PARAM_DEFS[t]; }
@@ -1798,6 +1969,8 @@ function renderScoreFields(){
       <div class="num-field"><input class="input num" id="fWeight" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(form.weight)}" aria-label="무게"><span class="suffix" id="fWeightSuffix">${form.unit}</span></div>
       <div class="seg unit-seg" id="unitSeg"><button type="button" data-unit="lb" class="${form.unit==='lb'?'active':''}">lb</button><button type="button" data-unit="kg" class="${form.unit==='kg'?'active':''}">kg</button></div>
       <div class="num-field"><input class="input num" id="fRepsSet" type="number" inputmode="numeric" min="0" placeholder="렙" value="${esc(form.repsSet)}" aria-label="세트당 렙 (선택)"></div>`;
+  } else {
+    box.innerHTML = '';
   }
   bindScoreInputs();
 }
@@ -1830,6 +2003,7 @@ function scoreOf(log){
     case 'EMOM': return { main:String(log.rounds||0), unit:'라운드 완주' };
     case 'Strength': { const u = log.weightUnit || 'lb'; return { main:trimNum(log.weight||0) + ' ' + u, unit:(log.repsPerSet ? '× ' + log.repsPerSet + '렙' : 'Strength') }; }
     case 'For Time': case 'Chipper': return { main:pad(log.minutes||0) + ':' + pad(log.seconds||0), unit:'' };
+    case 'Cardio': { const p = cardioPaceInfo(log); return { main: log.cardioDurationSec != null ? fmtCardioDuration(log.cardioDurationSec) : '', unit: p ? p.text : '' }; }
     default: return { main:'', unit:'' };
   }
 }
@@ -1855,36 +2029,65 @@ function movementTagsHtml(log, tokens){
   });
   return `<div class="log-mvs">${tags.join('')}</div>`;
 }
+/* v1.3.8: 유산소 기록 카드 요약 — 러닝 · 5.0 km · 28:30 · 5'42"/km (+ 심박수 · 고도 작게) */
+function cardioLogSummary(log, tokens){
+  const sport = log.cardioSport || '러닝';
+  const unit = log.cardioDistanceUnit === 'm' ? 'm' : 'km';
+  const parts = [`<span class="lc-sport">${highlightEsc(sport, tokens)}</span>`];
+  const distTxt = log.cardioDistance != null ? fmtCardioDistance(log.cardioDistance, unit) : '';
+  if(distTxt) parts.push(`<span class="lc-dist num">${highlightEsc(distTxt, tokens)}</span>`);
+  if(log.cardioDurationSec != null) parts.push(`<span class="lc-time num">${highlightEsc(fmtCardioDuration(log.cardioDurationSec), tokens)}</span>`);
+  const pace = cardioPaceInfo(log);
+  if(pace) parts.push(`<span class="lc-pace num">${highlightEsc(pace.text, tokens)}</span>`);
+  const line = parts.join('<span class="log-cardio-sep">·</span>');
+  const meta = [];
+  if(log.cardioAvgHr != null && isFinite(Number(log.cardioAvgHr))) meta.push('평균 심박수 ' + Math.round(Number(log.cardioAvgHr)) + ' bpm');
+  if(log.cardioElevationM != null && isFinite(Number(log.cardioElevationM))) meta.push('누적 상승 고도 ' + Math.round(Number(log.cardioElevationM)) + ' m');
+  return `<div class="log-cardio"><div class="log-cardio-line">${line}</div>${meta.length ? `<p class="log-cardio-meta">${highlightEsc(meta.join(' · '), tokens)}</p>` : ''}</div>`;
+}
 function logCard(log, opts){
   opts = (opts && typeof opts === 'object') ? opts : {};
   const tokens = opts.tokens || [];
   const sc = scoreOf(log);
+  const isCardio = log.type === 'Cardio';
   const condN = isFinite(Number(log.knee)) ? Math.round(Number(log.knee)) : 3;
   const condTxt = (COND_TEXT[condN] || COND_TEXT[3])[0];
   const title = (log.title && !isRedundantWodTitle(log)) ? `<h3 class="log-title">${highlightEsc(log.title, tokens)}</h3>` : '';
   const wod = log.wodText ? `<div class="log-wod"><p class="log-wod-text">${highlightEsc(log.wodText, tokens).replace(/\n/g, '<br>')}</p><button type="button" class="log-more" data-more hidden>더 보기 ▾</button></div>` : '';
   const mvs = movementTagsHtml(log, tokens);
   const notes = log.notes ? `<p class="log-note">${highlightEsc(log.notes, tokens)}</p>` : '';
-  return `<article class="log-card ${log.sample?'sample':''}" data-id="${esc(log.id)}">
-    <div class="log-top">
-      <div class="log-pills">
-        <span class="pill lime">${highlightEsc(wodPillLabel(log), tokens)}</span>
+  const editDel = `<button type="button" class="icon-btn sm" data-edit="${esc(log.id)}" aria-label="기록 수정" title="수정">${ICON.edit}</button>
+      <button type="button" class="icon-btn sm danger" data-del="${esc(log.id)}" aria-label="기록 삭제" title="삭제">${ICON.trash}</button>`;
+  const pills = isCardio
+    ? `<span class="pill lime">${highlightEsc(wodPillLabel(log), tokens)}</span>
+        <span class="pill cond">컨디션 ${condN}/5 · ${esc(condTxt)}</span>
+        ${log.sample ? '<span class="pill amber">예시</span>' : ''}`
+    : `<span class="pill lime">${highlightEsc(wodPillLabel(log), tokens)}</span>
         <span class="pill">${esc(log.scale)}</span>
         <span class="pill cond">컨디션 ${condN}/5 · ${esc(condTxt)}</span>
-        ${log.sample ? '<span class="pill amber">예시</span>' : ''}
+        ${log.sample ? '<span class="pill amber">예시</span>' : ''}`;
+  const scoreRow = isCardio
+    ? `<div class="log-score cardio">
+      ${cardioLogSummary(log, tokens)}
+      ${editDel}
+    </div>`
+    : `<div class="log-score">
+      <span class="log-val num">${esc(sc.main)}</span>
+      <span class="log-unit">${esc(sc.unit)}</span>
+      <span class="log-spacer"></span>
+      ${editDel}
+    </div>`;
+  return `<article class="log-card ${log.sample?'sample':''}${isCardio?' cardio':''}" data-id="${esc(log.id)}">
+    <div class="log-top">
+      <div class="log-pills">
+        ${pills}
       </div>
       <span class="log-date num">${fmtShort(log.date)} (${DOW[dowOf(log.date)]})</span>
     </div>
     ${title}
     ${wod}
     ${mvs}
-    <div class="log-score">
-      <span class="log-val num">${esc(sc.main)}</span>
-      <span class="log-unit">${esc(sc.unit)}</span>
-      <span class="log-spacer"></span>
-      <button type="button" class="icon-btn sm" data-edit="${esc(log.id)}" aria-label="기록 수정" title="수정">${ICON.edit}</button>
-      <button type="button" class="icon-btn sm danger" data-del="${esc(log.id)}" aria-label="기록 삭제" title="삭제">${ICON.trash}</button>
-    </div>
+    ${scoreRow}
     ${notes}
   </article>`;
 }
@@ -1908,6 +2111,7 @@ function resetForm(keepDate){
   form.weight = ''; form.unit = 'lb'; form.repsSet = ''; form.notes = ''; form.wodText = ''; form.movements = []; form.weights = {}; form.mvCat = 'gymnastics';
   form.wodParams = defaultWodParams(); form.nameOpen = false;
   form.knee = 3; form.editingId = null; form.createdAt = null; form.sample = false;
+  resetCardioFields();
   if(!keepDate) form.date = todayISO();
   resetAutoSyncState();
   closeMvPop(); closeWpPop();
@@ -1916,7 +2120,9 @@ function resetForm(keepDate){
 function renderWodForm(){
   renderTypeChips(); renderScaleSeg(); renderCond(); renderScoreFields(); renderMovements(); renderWodDate(); renderSaveBtn(); renderAutoSyncToggle();
   renderWodParam();
+  applyTypeSections();
   $('#wodTitle').value = form.title; $('#wodNotes').value = form.notes; $('#wodText').value = form.wodText;
+  if(isCardioType()) renderCardioForm();
 }
 function saveWod(){
   const t = form.type;
@@ -1942,6 +2148,20 @@ function saveWod(){
     createdAt: form.editingId ? (form.createdAt || new Date().toISOString()) : new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
+  if(t === 'Cardio'){
+    const sport = CARDIO_SPORTS.indexOf(form.cardioSport) >= 0 ? form.cardioSport : '러닝';
+    const unit = cardioUnitOf(sport);
+    const dist = toNum(form.cardioDistance);
+    if(!(isFinite(dist) && dist > 0)){ toast('거리를 입력해 주세요'); const el = $('#fCardioDistance'); if(el) el.focus(); return; }
+    const dur = cardioDurationSecOf(form.cardioH, form.cardioM, form.cardioS);
+    if(!(dur > 0)){ toast('운동시간을 입력해 주세요'); const el = $('#fCardioM'); if(el) el.focus(); return; }
+    log.type = 'Cardio'; log.scale = 'Rx';
+    log.cardioSport = sport; log.cardioDistance = Math.round(dist * 100) / 100; log.cardioDistanceUnit = unit; log.cardioDurationSec = dur;
+    const hr = Math.round(toNum(form.cardioHr));
+    if(isFinite(hr) && hr > 0) log.cardioAvgHr = Math.min(300, hr);
+    if(sport === '트레일러닝'){ const el = Math.round(toNum(form.cardioElev)); if(isFinite(el) && el > 0) log.cardioElevationM = el; }
+    log.title = ''; log.wodText = ''; log.movements = []; log.movementWeights = {};
+  }
   if(hasWodParam(t)){
     const def = WOD_PARAM_DEFS[t], p = curWodParam();
     const pv = p ? toNum(p.value) : NaN;
@@ -1989,6 +2209,19 @@ function startEdit(id){
   form.rounds = (log.rounds != null) ? String(log.rounds) : ''; form.reps = (log.reps != null) ? String(log.reps) : '';
   form.min = (log.minutes != null) ? String(log.minutes) : ''; form.sec = (log.seconds != null) ? String(log.seconds) : '';
   form.weight = (log.weight != null) ? String(log.weight) : ''; form.unit = log.weightUnit || 'lb'; form.repsSet = (log.repsPerSet != null) ? String(log.repsPerSet) : '';
+  if(log.type === 'Cardio'){
+    form.cardioSport = CARDIO_SPORTS.indexOf(log.cardioSport) >= 0 ? log.cardioSport : '러닝';
+    form.cardioDistance = log.cardioDistance != null ? String(log.cardioDistance) : '';
+    const dur = Math.round(Number(log.cardioDurationSec) || 0);
+    const hh = Math.floor(dur / 3600), mm = Math.floor((dur % 3600) / 60), ss = dur % 60;
+    form.cardioH = hh > 0 ? String(hh) : '';
+    form.cardioM = mm > 0 ? String(mm) : '';
+    form.cardioS = ss > 0 ? String(ss) : '';
+    form.cardioHr = log.cardioAvgHr != null ? String(log.cardioAvgHr) : '';
+    form.cardioElev = log.cardioElevationM != null ? String(log.cardioElevationM) : '';
+  } else {
+    resetCardioFields();
+  }
   form.notes = log.notes || ''; form.wodText = log.wodText || '';
   form.movements = Array.isArray(log.movements) ? log.movements.slice() : [];
   form.weights = {};
@@ -2509,6 +2742,8 @@ function computeBalance(y, m){
   let logCount = 0, mvTotal = 0;
   realLogs().forEach(log => {
     if(String(log.date).slice(0, 7) !== ym) return;
+    /* v1.3.8: 유산소 기록은 '전신·유산소'(full) 버킷에 1종목으로 집계 */
+    if(log.type === 'Cardio'){ logCount++; counts.full += 1; mvTotal++; return; }
     const mvs = Array.isArray(log.movements) ? log.movements : [];
     if(!mvs.length) return;
     logCount++;
@@ -2579,6 +2814,16 @@ function logSearchFields(log){
   add(log.title); add(log.wodText); add(log.notes);
   add(wodTypeLabel(log.type)); add(log.type); add(wodPillLabel(log));
   const pl = wodParamLabel(log); if(pl) add(pl);
+  /* v1.3.8: 유산소 — 종목(러닝·수영·트레일러닝)·거리·시간·페이스·심박수·고도로도 검색된다 */
+  if(log.type === 'Cardio'){
+    add(log.cardioSport);
+    add('유산소');
+    if(log.cardioDistance != null) add(fmtCardioDistance(log.cardioDistance, log.cardioDistanceUnit === 'm' ? 'm' : 'km'));
+    if(log.cardioDurationSec != null) add(fmtCardioDuration(log.cardioDurationSec));
+    const cp = cardioPaceInfo(log); if(cp) add(cp.text);
+    if(log.cardioAvgHr != null){ add(String(log.cardioAvgHr) + ' bpm'); add('심박수'); }
+    if(log.cardioElevationM != null){ add(String(log.cardioElevationM) + ' m'); add('고도'); }
+  }
   const mvs = Array.isArray(log.movements) ? log.movements : [];
   const mws = (log.movementWeights && typeof log.movementWeights === 'object') ? log.movementWeights : {};
   const ids = mvs.slice();
@@ -2734,7 +2979,30 @@ function bindEvents(){
   $('#goHistory').addEventListener('click', () => switchTab('history'));
 
   // WOD: cond / type / scale / movements
-  $('#typeChips').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if(!b) return; form.type = b.dataset.type; closeWpPop(); closeMvPop(); renderTypeChips(); renderScoreFields(); renderWodParam(); });
+  $('#typeChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-type]'); if(!b) return;
+    const prev = form.type;
+    form.type = b.dataset.type; closeWpPop(); closeMvPop(); renderTypeChips(); renderScoreFields(); renderWodParam();
+    // v1.3.8: 유산소 ↔ 크로스핏 전용 섹션 전환
+    if(form.type === 'Cardio' || prev === 'Cardio'){ applyTypeSections(); if(form.type === 'Cardio') renderCardioForm(); }
+  });
+  // v1.3.8: 유산소 전용 입력 (러닝 · 수영 · 트레일러닝)
+  $('#cardioSportChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-cardio-sport]'); if(!b) return;
+    const next = b.dataset.cardioSport;
+    if(CARDIO_SPORTS.indexOf(next) < 0 || next === form.cardioSport) return;
+    if(cardioUnitOf(next) !== cardioUnitOf(form.cardioSport)) form.cardioDistance = '';
+    form.cardioSport = next;
+    renderCardioForm();
+  });
+  const cardioBind = (sel, key, updatesPace) => { const el = $(sel); if(el) el.addEventListener('input', () => { form[key] = el.value; if(updatesPace) updateCardioPace(); }); };
+  cardioBind('#fCardioDistance','cardioDistance',true);
+  cardioBind('#fCardioH','cardioH',true);
+  cardioBind('#fCardioM','cardioM',true);
+  cardioBind('#fCardioS','cardioS',true);
+  cardioBind('#fCardioHr','cardioHr',false);
+  cardioBind('#fCardioElev','cardioElev',false);
+  $('#cardioNotes').addEventListener('input', e => { form.notes = e.target.value; });
   $('#scaleSeg').addEventListener('click', e => { const b = e.target.closest('[data-scale]'); if(!b) return; form.scale = b.dataset.scale; renderScaleSeg(); });
   $('#condPills').addEventListener('click', e => { const b = e.target.closest('[data-cond]'); if(!b) return; form.knee = parseInt(b.dataset.cond, 10); renderCond(); });
   $('#wodText').addEventListener('input', e => { form.wodText = e.target.value; scheduleAutoDetect(); });
@@ -2919,7 +3187,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 init();
 
 // expose a tiny debug handle for automated QA (no secrets)
-window.__sweatlog = { get state(){ return state; }, get form(){ return form; }, get timer(){ return T; }, get ui(){ return ui; }, get prefs(){ return prefs; }, get lastDetect(){ return lastDetect; }, searchLogs, computeBalance, detectMovementsFromWodText, MOVEMENTS, BENCHMARKS, MV_FOCUS, wodParamOf, wodParamLabel, wodPillLabel, wodTypeLabel, isRedundantWodTitle, WOD_PARAM_DEFS, QUICK_FILTERS, openSettings, closeSettings };
+window.__sweatlog = { get state(){ return state; }, get form(){ return form; }, get timer(){ return T; }, get ui(){ return ui; }, get prefs(){ return prefs; }, get lastDetect(){ return lastDetect; }, searchLogs, computeBalance, detectMovementsFromWodText, MOVEMENTS, BENCHMARKS, MV_FOCUS, wodParamOf, wodParamLabel, wodPillLabel, wodTypeLabel, isRedundantWodTitle, WOD_PARAM_DEFS, QUICK_FILTERS, CARDIO_SPORTS, WOD_TYPES, cardioPaceOf, cardioDurationSecOf, fmtCardioDuration, fmtCardioDistance, openSettings, closeSettings };
 })();
 </script>
 <script>
