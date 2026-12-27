@@ -144,6 +144,22 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .wt-weight .input{min-height:44px;padding-right:38px;font-size:15px;}
 .wt-weight .suffix{right:10px;font-size:10.5px;}
 .wt-note{flex:1 1 0;min-width:0;min-height:44px;font-size:13px;}
+/* ---------- v1.3: 와드 ↔ 종목 양방향 자동 연결 ---------- */
+.mv-flabel{align-items:center;}
+.mv-flabel-l{display:inline-flex;align-items:center;gap:8px;min-width:0;}
+.sync-toggle{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,border-color .12s;}
+.sync-toggle::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.7;}
+.sync-toggle.on{background:var(--accent-soft);border-color:rgba(184,255,46,.28);color:var(--accent);}
+.sync-toggle.on::before{background:var(--accent);box-shadow:0 0 8px rgba(184,255,46,.7);}
+.sync-toggle:active{transform:scale(.97);}
+.sync-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.sync-check{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 11px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-size:12px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:transform .08s,background .12s;}
+.sync-check:active{transform:scale(.97);background:var(--surface);}
+.detect-status{flex:1 1 150px;min-width:0;margin:0;display:flex;align-items:center;padding:7px 10px;border-radius:11px;background:var(--accent-soft);border:1px solid rgba(184,255,46,.24);font-size:11.5px;font-weight:700;line-height:1.35;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere;}
+.detect-status.empty{background:var(--surface2);border-color:var(--line);color:var(--muted);}
+textarea.input.auto-flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 0 16px rgba(184,255,46,.25);}
+@keyframes autoPop{0%{box-shadow:0 0 0 0 rgba(184,255,46,.7);}100%{box-shadow:0 0 0 10px rgba(184,255,46,0);}}
+.mv-chip.auto-pop{animation:autoPop .85s ease-out 1;}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 9px;}
 .sec-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;}
 .sec-head .meta{font-size:12px;color:var(--muted);font-weight:600;}
@@ -407,7 +423,7 @@ input[type=date].input{color-scheme:dark;}
 <div id="app">
   <header class="appbar">
     <div class="brand"><span class="brand-mark">S</span><span class="brand-name">스웻로그</span></div>
-    <span class="appbar-meta">SWEATLOG<i>v1.2</i></span>
+    <span class="appbar-meta">SWEATLOG<i>v1.3</i></span>
   </header>
 
   <main id="main">
@@ -441,8 +457,12 @@ input[type=date].input{color-scheme:dark;}
 
         <p class="flabel">오늘의 와드 내용 <span class="opt">여러 줄로 적어 둬요</span></p>
         <textarea class="input wod-textarea" id="wodText" placeholder="예: 21-15-9&#10;Thrusters 65lb&#10;Pull-ups&#10;(오늘 한 와드를 그대로 적어 두세요)" rows="3" maxlength="600"></textarea>
+        <div class="sync-row">
+          <button type="button" class="sync-check" id="autoCheckBtn" title="와드 내용에서 종목과 무게를 다시 찾아요">⚡ 종목 자동 체크</button>
+          <p class="detect-status" id="autoDetectStatus" hidden></p>
+        </div>
 
-        <p class="flabel">종목 선택 <span class="opt" id="mvCount">여러 개 탭해서 고르기</span></p>
+        <p class="flabel mv-flabel"><span class="mv-flabel-l">종목 선택 <button type="button" class="sync-toggle on" id="autoSyncToggle" aria-pressed="true">와드 자동 입력 ON</button></span><span class="opt" id="mvCount">여러 개 탭해서 고르기</span></p>
         <div class="seg mv-tabs" id="mvTabs" role="tablist" aria-label="종목 분류"></div>
         <div class="mv-panel" id="mvPanel"></div>
 
@@ -774,6 +794,188 @@ const MV_FOCUS = {
   gobletsquat:'lower', dbsnatch:'full', dbclean:'full', devilpress:'full', tgu:'core', kbswing:'full', wallball:'full', stepup:'lower',
   row:'full', bike:'full', ski:'full', swim:'full', run:'full', shuttlerun:'full', farmerscarry:'upper', sled:'full', du:'full'
 };
+
+/* ================= v1.3: 와드 ↔ 종목 양방향 자동 연결 ================= */
+const AUTO_PREF_KEY = 'sweatlog.prefs';
+function loadPrefs(){
+  try{
+    const p = JSON.parse(localStorage.getItem(AUTO_PREF_KEY) || '{}');
+    return { autoSync: !(p && p.autoSync === false) };
+  }catch(e){ return { autoSync: true }; }
+}
+const prefs = loadPrefs();
+function savePrefs(){ try{ localStorage.setItem(AUTO_PREF_KEY, JSON.stringify(prefs)); }catch(e){} }
+
+/* 종목별 추가 검색 별칭 — 와드에 흔히 쓰는 표기·복수형·약어·한글 음차 */
+const MV_SYNONYMS = {
+  pullup: ['pull ups', 'pullups', 'pullup', '풀업', '푸럽'],
+  c2b: ['chest to bar', 'chest-to-bars', 'ctb', '체스트 바', '체스트 투 바'],
+  t2b: ['toes to bar', 'toes-to-bars', 'ttb', '토즈 투 바'],
+  k2e: ['knees to elbow', 'knees-to-elbows', 'kte', '니 투 엘보', '니투엘보'],
+  bmu: ['bar muscle up', 'bar muscle-ups', 'bmu', '바머슬업'],
+  rmu: ['ring muscle up', 'ring muscle-ups', 'rmu', '링머슬업'],
+  ringdip: ['ring dips', '링딥스', '링 딥'],
+  ringrow: ['ring rows', '링로우'],
+  hspu: ['handstand push up', 'handstand push-ups', 'handstand pushups', '핸드스탠드 푸시업', '핸드스탠드푸쉬업', '핸드스탠드 푸쉬 업', '핸드스탠드푸시업'],
+  hsw: ['handstand walks', '핸드스탠드워크'],
+  wallwalk: ['wall walks', '월 워크'],
+  pushup: ['push ups', 'push-ups', 'pushups', 'pushup', '푸쉬업', '푸시업', '푸쉬 업', '푸시 업'],
+  situp: ['sit ups', 'sit-ups', 'situps', 'situp', '싯업', '시트업', '싯 업'],
+  lunge: ['lunges', '런지'],
+  boxjump: ['box jumps', '박스 점프'],
+  pistol: ['pistol squats', '피스톨스쿼트', '피스톨'],
+  airsquat: ['air squats', '에어 스쿼트', 'squat', 'squats'],
+  ropeclimb: ['rope climbs', '로프 클라임'],
+  burpee: ['burpees', '버피'],
+  burpeepullup: ['burpee pull ups', 'burpee pull-ups', 'burpee pullups', '버피풀업'],
+  burpeebroad: ['burpee broad jumps', 'burpee broadjump', '버피 브로드 점프', '브로드 점프', '브로드점프'],
+  sidestep: ['side steps', 'lateral steps', '사이드스텝'],
+  snatch: ['snatches', '스내치', 'squat snatch', 'squat snatches', '스쿼트 스내치'],
+  powersnatch: ['power snatches', '파워스내치'],
+  hangsnatch: ['hang snatches', '행스내치'],
+  clean: ['cleans', '클린'],
+  powerclean: ['power cleans', '파워클린'],
+  squatclean: ['squat cleans', '스쿼트클린'],
+  hangclean: ['hang cleans', '행클린'],
+  muscleclean: ['muscle cleans', '머슬클린'],
+  cleanjerk: ['clean and jerks', 'clean & jerks', 'clean and jerk', 'clean&jerk', 'c and j', 'c&j', 'cj', '클린 앤 저크', '클린앤저크', '클린저크', '클린 & 저크'],
+  jerk: ['jerks', '저크'],
+  thruster: ['thrusters', '쓰러스터', '스러스터'],
+  cluster: ['clusters', '클러스터'],
+  ohs: ['overhead squats', '오버헤드스쿼트'],
+  backsquat: ['back squats', 'backsquat', '백 스쿼트', '스쿼트'],
+  frontsquat: ['front squats', 'frontsquat', '프론트 스쿼트', '프론트스쿼트'],
+  deadlift: ['deadlifts', '데드리프트', 'dl'],
+  sumodeadlift: ['sumo deadlifts', '스모데드리프트'],
+  sldl: ['single leg deadlift', 'single-leg deadlifts', 'single leg deadlifts', 'sldl', '싱글 레그 데드리프트', '싱글레그 데드리프트'],
+  rdl: ['romanian deadlifts', 'rdl', '루마니안 데드리프트', '루마니안'],
+  bench: ['bench press', 'bench presses', 'benchpress', '벤치 프레스', '벤치'],
+  strictpress: ['strict press', 'strict presses', 'shoulder press', 'shoulder presses', 'ohp', 'sp', '숄더 프레스', '숄더프레스', '스트릭트 프레스', '오버헤드 프레스'],
+  pushpress: ['push press', 'push presses', '푸쉬 프레스', '푸쉬프레스', '푸시 프레스'],
+  gobletsquat: ['goblet squats', '고블릿스쿼트'],
+  dbsnatch: ['db snatches', 'dumbbell snatches', 'db snatch', 'dumbbell snatch', 'db스내치', '덤벨 스내치', '덤벨스내치'],
+  dbclean: ['db cleans', 'dumbbell cleans', 'db clean', 'dumbbell clean', 'db클린', '덤벨 클린', '덤벨클린'],
+  devilpress: ['devil presses', 'devilpress', '데빌프레스', '데빌 프레스'],
+  tgu: ['turkish get ups', 'turkish getups', 'turkish get-up', 'tgu', '터키시 겟업', '터키쉬겟업'],
+  kbswing: ['kb swings', 'kettlebell swings', 'kbs', '케틀벨스윙', '케틀벨 스윙', '켓틀벨 스윙'],
+  wallball: ['wall balls', 'wallballs', 'wallball', 'wb', '월볼 샷', '월볼'],
+  stepup: ['step ups', 'step-ups', 'stepups', '스텝 업', '스텝업'],
+  row: ['rows', 'rowing', 'erg', '로잉', '로우잉'],
+  bike: ['assault bike', 'echo bike', 'air bike', '바이크', '어썰트 바이크', '에코 바이크', '어썰트바이크', '에코바이크'],
+  ski: ['ski erg', 'skierg', '스키 에르그', '스키에르그'],
+  swim: ['swims', 'swimming', '수영'],
+  run: ['runs', 'running', '달리기', '런닝'],
+  shuttlerun: ['shuttle runs', '셔틀 런', '셔틀런'],
+  farmerscarry: ['farmers carry', 'farmer carry', 'farmer carries', 'farmers carries', 'carry', 'carries', '파머스캐리'],
+  sled: ['sleds', 'sled push', 'sled pull', 'sled pushes', 'sled pulls', '슬레드 푸쉬', '슬레드'],
+  du: ['double unders', 'double-under', 'double under', 'doubleunders', 'du', '줄넘기', '더블 언더']
+};
+
+function termToRegex(term){
+  const t = String(term).trim().toLowerCase();
+  const parts = t.split(/[\s\-]+/).filter(Boolean).map(s => {
+    let p = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if(/^[a-z][a-z0-9']*$/.test(s) && !/s$/.test(s)) p += 's?';
+    return p;
+  });
+  return new RegExp(parts.join('[\\s\\-]*'), 'g');
+}
+function latinBoundaryOk(s, start, end){
+  const first = s[start] || '', last = s[end - 1] || '';
+  const before = start > 0 ? s[start - 1] : '', after = end < s.length ? s[end] : '';
+  if(/[a-z]/.test(first) && /[a-z]/.test(before)) return false;
+  if(/[a-z]/.test(last) && /[a-z]/.test(after)) return false;
+  return true;
+}
+function buildMovementPatterns(list){
+  const entries = [];
+  list.forEach(m => {
+    const terms = {};
+    [m.ko, m.en].concat(m.aliases || [], MV_SYNONYMS[m.id] || []).forEach(x => { if(x != null) terms[String(x).toLowerCase().replace(/\s+/g, ' ').trim()] = 1; });
+    Object.keys(terms).forEach(key => {
+      if(!key) return;
+      entries.push({ id: m.id, key, re: termToRegex(key), len: key.replace(/[\s\-]/g, '').length });
+    });
+  });
+  // 긴 표현이 먼저 자리를 차지하게 — 'Power Clean'이 'Clean'보다, 'Burpee Pull-up'이 'Burpee'/'Pull-up'보다 먼저
+  entries.sort((a, b) => b.len - a.len || b.key.length - a.key.length);
+  return entries;
+}
+function findMovementHits(text, list){
+  const lower = String(text || '').toLowerCase();
+  const claimed = new Uint8Array(lower.length);
+  const entries = buildMovementPatterns(list);
+  const hits = [];
+  for(const e of entries){
+    const re = e.re; re.lastIndex = 0;
+    let mm;
+    while((mm = re.exec(lower))){
+      if(!mm[0].length){ re.lastIndex++; continue; }
+      const st = mm.index, en = st + mm[0].length;
+      if(!latinBoundaryOk(lower, st, en)) continue;
+      let free = true;
+      for(let i = st; i < en; i++){ if(claimed[i]){ free = false; break; } }
+      if(!free) continue;
+      for(let i = st; i < en; i++) claimed[i] = 1;
+      hits.push({ id: e.id, start: st, end: en });
+    }
+  }
+  return hits;
+}
+const WOD_WEIGHT_RE = /(\d+(?:\.\d+)?)\s*(kgs?|lbs?|pounds?|킬로그램|킬로|파운드)(?![a-z])/g;
+function weightNearMatch(text, start, end){
+  const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+  let lineEnd = text.indexOf('\n', end);
+  if(lineEnd < 0) lineEnd = text.length;
+  const line = text.slice(lineStart, lineEnd);
+  WOD_WEIGHT_RE.lastIndex = 0;
+  let best = null, mm;
+  while((mm = WOD_WEIGHT_RE.exec(line))){
+    const ws = lineStart + mm.index, we = ws + mm[0].length;
+    const dist = we <= start ? start - we : (ws >= end ? ws - end : 0);
+    if(!best || dist < best.dist) best = { dist, value: mm[1], unit: /^k/i.test(mm[2]) ? 'kg' : 'lb' };
+  }
+  if(!best) return null;
+  const v = parseFloat(best.value);
+  if(!isFinite(v) || v <= 0) return null;
+  return { value: trimNum(v), unit: best.unit };
+}
+/* 와드 내용 → 감지된 종목(+Strength 무게). text 순서대로 반환 */
+function detectMovementsFromWodText(text, list){
+  const all = list || allMovements();
+  const src = String(text || '');
+  const hits = findMovementHits(src, all);
+  const byId = {};
+  hits.forEach(h => {
+    const m = movementById(h.id);
+    if(!byId[h.id]){
+      byId[h.id] = { id: h.id, ko: m.ko, cat: m.cat, weight: (m.cat === 'strength') ? weightNearMatch(src, h.start, h.end) : null, index: h.start };
+    } else if(m.cat === 'strength' && !byId[h.id].weight){
+      byId[h.id].weight = weightNearMatch(src, h.start, h.end);
+    }
+  });
+  return Object.keys(byId).map(k => byId[k]).sort((a, b) => a.index - b.index);
+}
+/* 칩을 눌렀을 때 — 와드 내용에 이미 그 동작(한/영/약어)이 적혀 있는지 */
+function movementMentionedInText(m, text){
+  const lower = String(text || '').toLowerCase();
+  if(!lower.trim()) return false;
+  const entries = buildMovementPatterns([m]);
+  for(const e of entries){
+    const re = e.re; re.lastIndex = 0;
+    let mm;
+    while((mm = re.exec(lower))){
+      if(mm[0].length && latinBoundaryOk(lower, mm.index, mm.index + mm[0].length)) return true;
+    }
+  }
+  return false;
+}
+function koJosa(word, withBatchim, withoutBatchim){
+  const c = String(word || '').slice(-1).charCodeAt(0);
+  const has = c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) !== 0;
+  return has ? withBatchim : withoutBatchim;
+}
+
 const ICON = {
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
@@ -909,6 +1111,99 @@ function movementById(id){
 }
 function focusOf(id){ const m = movementById(id); if(m && m.focus) return m.focus; return MV_FOCUS[id] || 'full'; }
 
+/* ---------- v1.3: 양방향 자동 연결 런타임 ---------- */
+let autoDismissed = new Set();
+let autoPicked = new Set();
+let detectTimer = null;
+let detectFlashTimer = null;
+let lastDetect = [];
+
+function renderAutoSyncToggle(){
+  const b = $('#autoSyncToggle'); if(!b) return;
+  b.classList.toggle('on', !!prefs.autoSync);
+  b.setAttribute('aria-pressed', prefs.autoSync ? 'true' : 'false');
+  b.textContent = '와드 자동 입력 ' + (prefs.autoSync ? 'ON' : 'OFF');
+}
+function detectLabel(d){ return d.ko + (d.weight ? '(' + d.weight.value + d.weight.unit + ')' : ''); }
+function renderDetectStatus(list){
+  const el = $('#autoDetectStatus'); if(!el) return;
+  if(!list || !list.length){ el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = '⚡ 자동 감지됨: ' + list.map(detectLabel).join(' · ');
+}
+function resetAutoSyncState(){
+  clearTimeout(detectTimer); autoDismissed.clear(); autoPicked.clear(); lastDetect = [];
+  renderDetectStatus([]);
+}
+function appendMovementToWod(m){
+  const text = form.wodText || '';
+  if(movementMentionedInText(m, text)) return false;
+  const base = text.replace(/\s+$/, '');
+  const next = base ? base + '\n' + m.ko + ' ' : m.ko + ' ';
+  form.wodText = next;
+  const ta = $('#wodText');
+  if(ta){
+    ta.value = next;
+    try{ ta.selectionStart = ta.selectionEnd = next.length; }catch(e){}
+    ta.classList.remove('auto-flash'); void ta.offsetWidth; ta.classList.add('auto-flash');
+    clearTimeout(detectFlashTimer); detectFlashTimer = setTimeout(() => ta.classList.remove('auto-flash'), 800);
+  }
+  toast('⚡ ‘' + m.ko + '’' + koJosa(m.ko, '을', '를') + ' 와드에 추가했어요');
+  return true;
+}
+function runAutoDetect(opts){
+  opts = opts || {};
+  const detected = detectMovementsFromWodText(form.wodText || '');
+  lastDetect = detected;
+  const added = [];
+  let needsRender = false;
+  detected.forEach(d => {
+    if(autoDismissed.has(d.id)) return;
+    const m = movementById(d.id); if(!m || m.missing) return;
+    if(form.movements.indexOf(d.id) < 0){
+      form.movements.push(d.id);
+      if(m.cat === 'strength' && !form.weights[d.id]) form.weights[d.id] = { value:'', unit:'lb', note:'' };
+      autoPicked.add(d.id);
+      added.push(d.id);
+      needsRender = true;
+    }
+    if(m.cat === 'strength' && d.weight){
+      const w = form.weights[d.id] || (form.weights[d.id] = { value:'', unit:'lb', note:'' });
+      const cur = String(w.value == null ? '' : w.value).trim();
+      const wants = String(d.weight.value), unit = d.weight.unit;
+      if((cur === '' || w.auto) && (cur !== wants || w.unit !== unit)){
+        w.value = wants; w.unit = unit; w.auto = true;
+        needsRender = true;
+      }
+    }
+  });
+  if(added.length){
+    // 새로 체크된 종목이 지금 보고 있는 분류에 없으면 그 종목이 있는 분류로 보여 준다
+    const curHasAdded = added.some(id => { const m = movementById(id); return m && m.cat === form.mvCat; });
+    if(!curHasAdded){ const first = movementById(added[0]); if(first && first.cat) form.mvCat = first.cat; }
+  }
+  if(needsRender){
+    renderMovements();
+    added.forEach(id => { const el = $('#mvPanel [data-mv="' + id + '"]'); if(el){ el.classList.add('auto-pop'); setTimeout(() => el.classList.remove('auto-pop'), 900); } });
+  }
+  renderDetectStatus(detected.filter(d => !autoDismissed.has(d.id) && form.movements.indexOf(d.id) >= 0));
+  if(opts.feedback){
+    if(!detected.length) toast('와드에서 종목을 찾지 못했어요');
+    else if(added.length) toast('⚡ 종목 ' + added.length + '개를 자동으로 체크했어요');
+    else toast('와드와 종목이 이미 맞춰져 있어요');
+  }
+  return { detected, added };
+}
+function scheduleAutoDetect(){
+  clearTimeout(detectTimer);
+  detectTimer = setTimeout(() => { runAutoDetect(); }, 500);
+}
+function syncDetectStatusOnly(){
+  const detected = detectMovementsFromWodText(form.wodText || '');
+  lastDetect = detected;
+  renderDetectStatus(detected.filter(d => !autoDismissed.has(d.id) && form.movements.indexOf(d.id) >= 0));
+}
+
 function renderTypeChips(){
   $('#typeChips').innerHTML = WOD_TYPES.map(t => `<button type="button" class="chip ${form.type===t?'active':''}" data-type="${esc(t)}">${esc(t)}</button>`).join('');
 }
@@ -954,6 +1249,12 @@ function wtCardHtml(m){
 function renderMvPanel(){
   const cat = form.mvCat;
   let html = '';
+  if(cat === 'strength'){
+    const sel = form.movements.filter(id => { const m = movementById(id); return m && m.cat === 'strength'; });
+    if(sel.length){
+      html += `<p class="mv-group">동작별 무게 <small>lb / kg</small></p><div class="wt-list">${sel.map(id => wtCardHtml(movementById(id))).join('')}</div>`;
+    }
+  }
   (MV_GROUPS[cat] || []).forEach(g => {
     const items = MOVEMENTS.filter(m => m.cat === cat && m.group === g);
     html += `<p class="mv-group">${esc(g)}</p><div class="mv-chips">${items.map(mvChipHtml).join('')}</div>`;
@@ -961,21 +1262,25 @@ function renderMvPanel(){
   const cust = customMovements().filter(m => m.cat === cat);
   if(cust.length) html += `<p class="mv-group">직접 추가</p><div class="mv-chips">${cust.map(mvChipHtml).join('')}</div>`;
   html += `<button type="button" class="mv-add" data-add-custom="${cat}">${ICON.plus} 직접 추가</button>`;
-  if(cat === 'strength'){
-    const sel = form.movements.filter(id => { const m = movementById(id); return m && m.cat === 'strength'; });
-    if(sel.length){
-      html += `<p class="mv-group">동작별 무게 <small>lb / kg</small></p><div class="wt-list">${sel.map(id => wtCardHtml(movementById(id))).join('')}</div>`;
-    }
-  }
   $('#mvPanel').innerHTML = html;
 }
 function renderMovements(){ renderMvTabs(); renderMvPanel(); }
-function toggleMovement(id){
+function toggleMovement(id, source){
   const m = movementById(id); if(!m || m.missing) return;
+  const fromUser = source !== 'auto';
   const i = form.movements.indexOf(id);
-  if(i >= 0){ form.movements.splice(i, 1); delete form.weights[id]; }
-  else { form.movements.push(id); if(m.cat === 'strength' && !form.weights[id]) form.weights[id] = { value:'', unit:'lb', note:'' }; }
+  if(i >= 0){
+    form.movements.splice(i, 1); delete form.weights[id];
+    autoPicked.delete(id);
+    if(fromUser) autoDismissed.add(id);
+  } else {
+    form.movements.push(id);
+    if(m.cat === 'strength' && !form.weights[id]) form.weights[id] = { value:'', unit:'lb', note:'' };
+    autoDismissed.delete(id);
+    if(fromUser && prefs.autoSync) appendMovementToWod(m);
+  }
   renderMovements();
+  syncDetectStatusOnly();
 }
 function renderScoreFields(){
   const t = form.type, box = $('#scoreFields');
@@ -1105,10 +1410,11 @@ function resetForm(keepDate){
   form.weight = ''; form.unit = 'lb'; form.repsSet = ''; form.notes = ''; form.wodText = ''; form.movements = []; form.weights = {}; form.mvCat = 'gymnastics';
   form.knee = 3; form.editingId = null; form.createdAt = null; form.sample = false;
   if(!keepDate) form.date = todayISO();
+  resetAutoSyncState();
   renderWodForm();
 }
 function renderWodForm(){
-  renderTypeChips(); renderScaleSeg(); renderCond(); renderScoreFields(); renderMovements(); renderWodDate(); renderSaveBtn();
+  renderTypeChips(); renderScaleSeg(); renderCond(); renderScoreFields(); renderMovements(); renderWodDate(); renderSaveBtn(); renderAutoSyncToggle();
   $('#wodTitle').value = form.title; $('#wodNotes').value = form.notes; $('#wodText').value = form.wodText;
 }
 function saveWod(){
@@ -1182,6 +1488,8 @@ function startEdit(id){
   form.knee = log.knee || 3;
   form.editingId = log.id; form.createdAt = log.createdAt; form.sample = !!log.sample;
   switchTab('wod'); renderWodForm();
+  clearTimeout(detectTimer); autoDismissed.clear(); autoPicked.clear();
+  syncDetectStatusOnly();
   $('#main').scrollTop = 0;
 }
 function deleteLog(id){
@@ -1876,25 +2184,30 @@ function bindEvents(){
   $('#typeChips').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if(!b) return; form.type = b.dataset.type; renderTypeChips(); renderScoreFields(); });
   $('#scaleSeg').addEventListener('click', e => { const b = e.target.closest('[data-scale]'); if(!b) return; form.scale = b.dataset.scale; renderScaleSeg(); });
   $('#condPills').addEventListener('click', e => { const b = e.target.closest('[data-cond]'); if(!b) return; form.knee = parseInt(b.dataset.cond, 10); renderCond(); });
-  $('#wodText').addEventListener('input', e => { form.wodText = e.target.value; });
+  $('#wodText').addEventListener('input', e => { form.wodText = e.target.value; scheduleAutoDetect(); });
   $('#wodTitle').addEventListener('input', e => { form.title = e.target.value; });
   $('#wodNotes').addEventListener('input', e => { form.notes = e.target.value; });
   $('#mvTabs').addEventListener('click', e => { const b = e.target.closest('[data-mvcat]'); if(!b) return; form.mvCat = b.dataset.mvcat; renderMovements(); });
+  $('#autoSyncToggle').addEventListener('click', () => {
+    prefs.autoSync = !prefs.autoSync; savePrefs(); renderAutoSyncToggle();
+    toast(prefs.autoSync ? '와드 자동 입력을 켰어요' : '와드 자동 입력을 껐어요');
+  });
+  $('#autoCheckBtn').addEventListener('click', () => { clearTimeout(detectTimer); autoDismissed.clear(); runAutoDetect({ feedback:true }); });
   $('#mvPanel').addEventListener('click', e => {
-    const chip = e.target.closest('[data-mv]'); if(chip){ toggleMovement(chip.dataset.mv); return; }
+    const chip = e.target.closest('[data-mv]'); if(chip){ toggleMovement(chip.dataset.mv, 'user'); return; }
     const add = e.target.closest('[data-add-custom]'); if(add){ openCustomSheet(add.dataset.addCustom); return; }
     const u = e.target.closest('[data-wt-unit] [data-u]');
     if(u){
       const id = u.closest('[data-wt-unit]').dataset.wtUnit;
       const w = form.weights[id]; if(!w) return;
-      w.unit = u.dataset.u;
+      w.unit = u.dataset.u; w.auto = false;
       $$('[data-wt-unit="' + id + '"] button', $('#mvPanel')).forEach(x => x.classList.toggle('active', x === u));
       const sf = $('[data-wt-suffix="' + id + '"]', $('#mvPanel')); if(sf) sf.textContent = w.unit;
     }
   });
   $('#mvPanel').addEventListener('input', e => {
     const wt = e.target.closest('[data-wt-weight]');
-    if(wt){ const w = form.weights[wt.dataset.wtWeight] || (form.weights[wt.dataset.wtWeight] = { value:'', unit:'lb', note:'' }); w.value = wt.value; return; }
+    if(wt){ const w = form.weights[wt.dataset.wtWeight] || (form.weights[wt.dataset.wtWeight] = { value:'', unit:'lb', note:'' }); w.value = wt.value; w.auto = false; return; }
     const nt = e.target.closest('[data-wt-note]');
     if(nt){ const w = form.weights[nt.dataset.wtNote] || (form.weights[nt.dataset.wtNote] = { value:'', unit:'lb', note:'' }); w.note = nt.value; }
   });
@@ -2027,7 +2340,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 init();
 
 // expose a tiny debug handle for automated QA (no secrets)
-window.__sweatlog = { get state(){ return state; }, get form(){ return form; }, get timer(){ return T; }, get ui(){ return ui; }, searchLogs, computeBalance, MOVEMENTS, BENCHMARKS, MV_FOCUS };
+window.__sweatlog = { get state(){ return state; }, get form(){ return form; }, get timer(){ return T; }, get ui(){ return ui; }, get prefs(){ return prefs; }, get lastDetect(){ return lastDetect; }, searchLogs, computeBalance, detectMovementsFromWodText, MOVEMENTS, BENCHMARKS, MV_FOCUS };
 })();
 </script>
 <script>
