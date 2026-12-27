@@ -4,9 +4,9 @@
  *  - 아이콘·매니페스트: cache-first
  *  - 그 밖의 같은 출처 GET: network-first + 캐시 fallback
  */
-const VERSION = 'sweatlog-v1-3-4';
+const VERSION = 'sweatlog-v1-3-5';
 const CACHE_PREFIX = 'sweatlog-';
-const CACHE_NAME = VERSION; // 'sweatlog-v1-3-4'
+const CACHE_NAME = VERSION; // 'sweatlog-v1-3-5'
 const OFFLINE_URL = './index.html';
 const PRECACHE_URLS = [
   './',
